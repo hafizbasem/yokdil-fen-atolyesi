@@ -1,0 +1,32 @@
+{
+  "name": "Ahsen · YÖKDİL Fen Bilimleri Atölyesi",
+  "short_name": "Ahsen YÖKDİL",
+  "description": "Ahsen için özel hazırlanmış YÖKDİL İngilizce Fen Bilimleri çalışma atölyesi — çevrimdışı destekli, etkileşimli Android ve tablet uygulaması.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF6F3",
+  "theme_color": "#FAF6F3",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

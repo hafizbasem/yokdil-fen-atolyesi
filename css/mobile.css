@@ -1,64 +1,48 @@
-/* 100% INDEPENDENT MOBILE SINGLE-HAND NATIVE APP (< 700px) */
-html[data-device="mobile"] body {
-  background-size: 22px 22px;
-}
+/* 100% INDEPENDENT ANDROID MOBILE NATIVE APP (< 600px · 100dvh · 4 Wide M3 Bottom Tabs · Split-Reader) */
+html[data-device="mobile"] body { background-size: 100% 100%, 100% 100%, 22px 22px, 22px 22px; }
 
 html[data-device="mobile"] .mb-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: 126px; /* space for floating thumb bar + 4-tab nav */
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+html[data-device="mobile"] .mb-shell.has-thumbbar {
+  padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Ultra-Slim Minimal Mobile Header */
+/* Slim Native Android App Bar (52px) */
 html[data-device="mobile"] .mb-header {
   position: sticky;
-  top: 0;
-  z-index: 40;
+  top: 0; z-index: 40;
   background: color-mix(in srgb, var(--bg) 94%, transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 html[data-device="mobile"] .mb-header-row {
-  padding: 9px 14px;
+  min-height: 52px;
+  padding: 6px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-html[data-device="mobile"] .mb-title-stack {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+html[data-device="mobile"] .mb-src-chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.78rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 5px;
+  max-width: 58vw;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
 }
-html[data-device="mobile"] .mb-title-main {
-  font-family: var(--font-serif);
-  font-size: 1.28rem;
-  line-height: 1.05;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-html[data-device="mobile"] .mb-title-sub {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-html[data-device="mobile"] .mb-progress {
-  height: 3px;
-  background: var(--border);
-  width: 100%;
-}
-html[data-device="mobile"] .mb-progress-bar {
-  height: 100%;
-  background: var(--accent);
-  transition: width 320ms var(--ease-out);
-}
+html[data-device="mobile"] .mb-progress { height: 3px; background: var(--border); width: 100%; }
+html[data-device="mobile"] .mb-progress-bar { height: 100%; background: linear-gradient(90deg, var(--rose), var(--accent)); transition: width 320ms var(--ease-out); }
 
-/* Mobile Content Area */
 html[data-device="mobile"] .mb-main {
   padding: 12px 12px 16px;
   display: flex;
@@ -67,213 +51,7 @@ html[data-device="mobile"] .mb-main {
   flex: 1;
 }
 
-/* Edge-to-Edge Tactile Mobile Question Card */
-html[data-device="mobile"] .mb-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px 14px;
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  animation: sheetEnter 240ms var(--ease-out) both;
-}
-html[data-device="mobile"] .mb-card.slide-next { animation: slideFromRight 240ms var(--ease-out) both; }
-html[data-device="mobile"] .mb-card.slide-prev { animation: slideFromLeft 240ms var(--ease-out) both; }
-
-html[data-device="mobile"] .mb-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-html[data-device="mobile"] .mb-qnum {
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  line-height: 1;
-}
-html[data-device="mobile"] .mb-card .q-stem {
-  font-size: 1.01rem;
-  line-height: 1.66;
-}
-html[data-device="mobile"] .mb-card .option-row {
-  padding: 14px 12px;
-  min-height: 58px;
-  border-radius: 13px;
-}
-html[data-device="mobile"] .mb-card .opt-text {
-  font-size: 0.94rem;
-}
-
-/* Collapsible Passage Accordion on Mobile */
-html[data-device="mobile"] .mb-passage-toggle {
-  width: 100%;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-}
-
-/* Floating Thumb-Zone Action Strip (above bottom tabs, Solve tab only) */
-html[data-device="mobile"] .mb-thumb-bar {
-  position: fixed;
-  left: 0; right: 0;
-  bottom: 58px;
-  z-index: 48;
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid var(--border);
-  padding: 8px 12px;
-  display: grid;
-  grid-template-columns: 44px 1fr 1fr 44px;
-  gap: 7px;
-  align-items: center;
-}
-html[data-device="mobile"] .mb-thumb-bar .btn {
-  height: 40px;
-  padding: 0 8px;
-  font-size: 0.78rem;
-  border-radius: 10px;
-}
-
-/* Native 4-Tab Bottom Navigation Bar */
-html[data-device="mobile"] .mb-tabbar {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: 58px;
-  z-index: 50;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-html[data-device="mobile"] .mb-tab {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--ink-muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 700;
-  cursor: pointer;
-  position: relative;
-}
-html[data-device="mobile"] .mb-tab.active { color: var(--accent); }
-html[data-device="mobile"] .mb-tab.active::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 22%; right: 22%;
-  height: 2.5px;
-  border-radius: 0 0 3px 3px;
-  background: var(--accent);
-}
-
-/* Mobile Tab 2: Sources & Categories List */
-html[data-device="mobile"] .mb-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-html[data-device="mobile"] .mb-panel-title {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
-}
-html[data-device="mobile"] .mb-source-row {
-  appearance: none;
-  width: 100%;
-  text-align: left;
-  border: 1.5px solid var(--border);
-  background: var(--bg);
-  color: var(--ink);
-  border-radius: 12px;
-  padding: 12px 13px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-}
-html[data-device="mobile"] .mb-source-row.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-html[data-device="mobile"] .mb-cat-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-html[data-device="mobile"] .mb-cat-pill {
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--ink-soft);
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-html[data-device="mobile"] .mb-cat-pill.active {
-  background: var(--ink);
-  color: var(--surface);
-  border-color: var(--ink);
-}
-
-/* Mobile Tab 3: Big 5-Column Touch Optical Grid */
-html[data-device="mobile"] .mb-opt-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-}
-html[data-device="mobile"] .mb-opt-btn {
-  height: 46px;
-  border-radius: 11px;
-  border: 1.5px solid var(--border);
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-html[data-device="mobile"] .mb-opt-btn.current { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-html[data-device="mobile"] .mb-opt-btn.st-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
-html[data-device="mobile"] .mb-opt-btn.st-err { background: var(--err); border-color: var(--err); color: #fff; }
-html[data-device="mobile"] .mb-opt-btn.st-peek { background: var(--peek); border-color: var(--peek); color: #fff; }
-
-
-/* =====================================================================
-   MOBILE HOME PAGE — Cozy Single-Hand Native Welcome Cover + 5-Tab Nav
-   ===================================================================== */
-html[data-device="mobile"] .mb-tabbar {
-  grid-template-columns: repeat(5, 1fr);
-}
-html[data-device="mobile"] .mb-tab {
-  font-size: 0.63rem;
-}
-
+/* Home Hero Cover */
 html[data-device="mobile"] .mb-hero {
   position: relative;
   overflow: hidden;
@@ -281,31 +59,20 @@ html[data-device="mobile"] .mb-hero {
   background-image: var(--wash);
   border: 1px solid var(--rose-border);
   border-radius: 18px;
-  padding: 20px 16px 18px;
+  padding: 18px 16px;
   box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: sheetEnter 260ms var(--ease-out) both;
+  display: flex; flex-direction: column; gap: 11px;
 }
+html[data-device="mobile"] .mb-hero h1 { font-family: var(--font-serif); font-size: 2.05rem; font-weight: 400; line-height: 1.05; margin: 0; }
+html[data-device="mobile"] .mb-note { padding: 10px 12px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); border-left: 3.5px solid var(--rose); font-size: 0.83rem; line-height: 1.55; color: var(--ink-soft); }
 
-html[data-device="mobile"] .mb-hero h1 {
-  font-family: var(--font-serif);
-  font-size: 2.1rem;
-  font-weight: 400;
-  line-height: 1.05;
-  margin: 0;
-}
-
-html[data-device="mobile"] .mb-hero-note {
-  padding: 10px 12px;
-  border-radius: 10px;
+html[data-device="mobile"] .mb-daily-cta {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--rose);
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: var(--ink-soft);
+  border: 1.5px solid var(--accent);
+  border-radius: 15px;
+  padding: 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  box-shadow: var(--shadow-card);
 }
 
 html[data-device="mobile"] .mb-home-source {
@@ -313,7 +80,95 @@ html[data-device="mobile"] .mb-home-source {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 13px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: flex; flex-direction: column; gap: 8px;
 }
+
+/* Solve Card + Split-Reader for Passages on Mobile */
+html[data-device="mobile"] .mb-split-passage {
+  max-height: 34dvh;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  background: var(--surface-2);
+  -webkit-overflow-scrolling: touch;
+}
+html[data-device="mobile"] .mb-split-passage.expanded { max-height: 68dvh; }
+html[data-device="mobile"] .mb-split-passage .passage-box { border: none; border-radius: 0; }
+
+html[data-device="mobile"] .mb-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 14px;
+  box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; gap: 13px;
+  animation: sheetEnter 220ms var(--ease-out) both;
+}
+html[data-device="mobile"] .mb-card.slide-next { animation: slideFromRight 220ms var(--ease-out) both; }
+html[data-device="mobile"] .mb-card.slide-prev { animation: slideFromLeft 220ms var(--ease-out) both; }
+html[data-device="mobile"] .mb-card .option-row { min-height: 58px; padding: 13px 10px 13px 12px; }
+
+/* Floating Thumb-Zone Bar (54px above Bottom Nav) */
+html[data-device="mobile"] .mb-thumb-bar {
+  position: fixed;
+  left: 0; right: 0;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  z-index: 48;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 7px 12px;
+  display: grid;
+  grid-template-columns: 46px 1fr 1.15fr 46px;
+  gap: 7px;
+  align-items: center;
+}
+html[data-device="mobile"] .mb-thumb-bar .btn { height: 42px; padding: 0 8px; font-size: 0.79rem; border-radius: 11px; }
+
+/* Material 3 4-Tab Bottom Navigation Bar (64px + safe-area) */
+html[data-device="mobile"] .mb-tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 50;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+html[data-device="mobile"] .mb-tab {
+  appearance: none;
+  border: none; background: transparent;
+  color: var(--ink-muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px;
+  font-family: var(--font-sans); font-size: 0.69rem; font-weight: 700;
+  cursor: pointer;
+}
+html[data-device="mobile"] .mb-tab-pill {
+  width: 58px; height: 30px;
+  border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color 180ms ease;
+}
+html[data-device="mobile"] .mb-tab.active { color: var(--accent); }
+html[data-device="mobile"] .mb-tab.active .mb-tab-pill { background: var(--accent-soft); }
+
+/* Optical 5-Column Touch Matrix (48x48px) */
+html[data-device="mobile"] .mb-opt-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+html[data-device="mobile"] .mb-opt-btn {
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono); font-size: 0.86rem; font-weight: 700;
+  cursor: pointer;
+  position: relative;
+}
+html[data-device="mobile"] .mb-opt-btn.current { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+html[data-device="mobile"] .mb-opt-btn.st-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+html[data-device="mobile"] .mb-opt-btn.st-err { background: var(--err); border-color: var(--err); color: #fff; }
+html[data-device="mobile"] .mb-opt-btn.st-peek { background: var(--peek); border-color: var(--peek); color: #fff; }
+html[data-device="mobile"] .mb-opt-btn.st-bm::after { content: "★"; position: absolute; top: 2px; right: 4px; font-size: 0.56rem; color: var(--rose); }

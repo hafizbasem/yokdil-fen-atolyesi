@@ -1,7 +1,8 @@
-/* Refined Botanical Stationery Tokens — Gül Kurusu, Lavanta Mürekkep & Fildişi Kâğıt */
+/* v3.0 — 3 Refined Stationery Themes (Gül & Fildişi · Lavanta Sis · Gece Lavanta) + A± Font Scale */
 :root {
+  /* Theme 1: Gül & Fildişi (Varsayılan) */
   --bg: #FAF6F3;
-  --bg-grid: rgba(110, 79, 140, 0.042);
+  --bg-grid: rgba(110, 79, 140, 0.04);
   --surface: #FFFDFC;
   --surface-2: #F4ECF0;
   --surface-hover: #FCF5F8;
@@ -13,9 +14,9 @@
   --accent: #6E4F8C;
   --accent-soft: rgba(110, 79, 140, 0.095);
   --rose: #B85D78;
-  --rose-soft: rgba(184, 93, 120, 0.088);
+  --rose-soft: rgba(184, 93, 120, 0.09);
   --rose-border: rgba(184, 93, 120, 0.34);
-  --wash: linear-gradient(135deg, rgba(184, 93, 120, 0.08) 0%, rgba(110, 79, 140, 0.085) 100%);
+  --wash: linear-gradient(135deg, rgba(184, 93, 120, 0.085) 0%, rgba(110, 79, 140, 0.085) 100%);
   --ok: #1D7A58;
   --ok-bg: rgba(29, 122, 88, 0.095);
   --ok-border: rgba(29, 122, 88, 0.40);
@@ -23,30 +24,52 @@
   --err-bg: rgba(192, 68, 74, 0.088);
   --err-border: rgba(192, 68, 74, 0.42);
   --peek: #B57420;
-  --peek-bg: rgba(181, 116, 32, 0.10);
-  --shadow-card: 0 1px 0 rgba(31, 25, 33, 0.05), 0 14px 34px -18px rgba(110, 79, 140, 0.15);
-  --shadow-float: 0 14px 36px -12px rgba(31, 25, 33, 0.22);
+  --peek-bg: rgba(181, 116, 32, 0.11);
+  --hl-bg: rgba(244, 206, 92, 0.42);
+  --shadow-card: 0 1px 0 rgba(31, 25, 33, 0.05), 0 14px 32px -18px rgba(110, 79, 140, 0.14);
+  --shadow-float: 0 16px 38px -12px rgba(31, 25, 33, 0.24);
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
   --radius: 15px;
   --radius-sm: 10px;
+  --text-scale: 1;
   --ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Gece Lavanta — Cozy Dark Plum-Charcoal Mode */
+/* Theme 2: Lavanta Sis (Sakin Odak) */
+html[data-theme="lavender"] {
+  --bg: #F6F4FA;
+  --bg-grid: rgba(102, 78, 138, 0.045);
+  --surface: #FDFCFF;
+  --surface-2: #EEEAF6;
+  --surface-hover: #F5F1FC;
+  --ink: #1D1824;
+  --ink-soft: #4F455D;
+  --ink-muted: #7F7490;
+  --border: #E0D9EC;
+  --border-strong: #C9BDDD;
+  --accent: #5F4687;
+  --accent-soft: rgba(95, 70, 135, 0.10);
+  --rose: #A65A82;
+  --rose-soft: rgba(166, 90, 130, 0.09);
+  --rose-border: rgba(166, 90, 130, 0.32);
+  --wash: linear-gradient(135deg, rgba(95, 70, 135, 0.085) 0%, rgba(166, 90, 130, 0.075) 100%);
+}
+
+/* Theme 3: Gece Lavanta (OLED Friendly Dark) */
 html[data-theme="ink"] {
-  --bg: #17131A;
-  --bg-grid: rgba(223, 140, 166, 0.038);
-  --surface: #201A24;
-  --surface-2: #2A222F;
-  --surface-hover: #271F2C;
+  --bg: #161219;
+  --bg-grid: rgba(223, 140, 166, 0.036);
+  --surface: #1F1924;
+  --surface-2: #2A2230;
+  --surface-hover: #271F2E;
   --ink: #F4EDF2;
   --ink-soft: #C9BDCA;
   --ink-muted: #938699;
-  --border: #362C3C;
-  --border-strong: #4D3F55;
+  --border: #362C3D;
+  --border-strong: #4E4057;
   --accent: #B898DC;
   --accent-soft: rgba(184, 152, 220, 0.14);
   --rose: #DF8CA6;
@@ -61,21 +84,27 @@ html[data-theme="ink"] {
   --err-border: rgba(238, 117, 123, 0.46);
   --peek: #E8AB52;
   --peek-bg: rgba(232, 171, 82, 0.14);
+  --hl-bg: rgba(232, 188, 86, 0.30);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.58);
   --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.68);
 }
+
+html[data-font="sm"] { --text-scale: 0.92; }
+html[data-font="md"] { --text-scale: 1; }
+html[data-font="lg"] { --text-scale: 1.12; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
   margin: 0;
   padding: 0;
-  min-height: 100%;
+  min-height: 100dvh;
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overscroll-behavior-y: contain;
 }
 
 body {
@@ -89,42 +118,18 @@ body {
   background-attachment: fixed;
 }
 
-@keyframes sheetEnter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-@keyframes slideFromRight {
-  from { opacity: 0; transform: translateX(22px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes slideFromLeft {
-  from { opacity: 0; transform: translateX(-22px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes stampPop {
-  0% { opacity: 0; transform: scale(1.14) rotate(-2deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-@keyframes gapSnap {
-  0% { opacity: 0; transform: translateY(-5px) scale(0.95); }
-  65% { opacity: 1; transform: translateY(1px) scale(1.03); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes oddStrike {
-  0% { background: transparent; opacity: 1; }
-  40% { background: color-mix(in srgb, var(--err) 22%, transparent); opacity: 1; }
-  100% { background: var(--err-bg); opacity: 0.78; }
-}
+
+@keyframes sheetEnter { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes slideFromRight { from { opacity: 0; transform: translate3d(20px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes slideFromLeft { from { opacity: 0; transform: translate3d(-20px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes stampPop { 0% { opacity: 0; transform: scale(1.14) rotate(-2deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+@keyframes gapSnap { 0% { opacity: 0; transform: translateY(-5px) scale(0.95); } 65% { opacity: 1; transform: translateY(1px) scale(1.03); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes oddStrike { 0% { background: transparent; opacity: 1; } 40% { background: color-mix(in srgb, var(--err) 22%, transparent); opacity: 1; } 100% { background: var(--err-bg); opacity: 0.78; } }
 @keyframes drawStroke { to { stroke-dashoffset: 0; } }
 @keyframes rippleOut { to { transform: scale(4); opacity: 0; } }
-@keyframes unfurl {
-  from { opacity: 0; transform: translateY(-5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes wrongShake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  45% { transform: translateX(5px); }
-  70% { transform: translateX(-3px); }
-  88% { transform: translateX(2px); }
-}
+@keyframes unfurl { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes wrongShake { 0%, 100% { transform: translateX(0); } 22% { transform: translateX(-6px); } 48% { transform: translateX(5px); } 74% { transform: translateX(-3px); } }
+@keyframes pulseSeal { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }

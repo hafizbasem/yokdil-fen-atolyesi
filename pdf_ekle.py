@@ -11,9 +11,10 @@ import math
 import pymupdf
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_JS_PATH = os.path.join(BASE_DIR, "js", "data", "questions.js")
-START_MARKER = "/* __YOKDIL_DATA_START__ */"
-END_MARKER = "/* __YOKDIL_DATA_END__ */"
+SETS_DIR = os.path.join(BASE_DIR, "js", "data", "sets")
+EXTRA_JS_PATH = os.path.join(SETS_DIR, "extra-pdfs.js")
+START_MARKER = "/* __EXTRA_PDF_START__ */"
+END_MARKER = "/* __EXTRA_PDF_END__ */"
 
 
 def infer_category(num: int) -> str:
@@ -258,32 +259,43 @@ def parse_pdf(pdf_path: str):
     return exam_code, questions
 
 
-def load_existing_builtin():
-    with open(DATA_JS_PATH, "r", encoding="utf-8") as f:
-        src = f.read()
-    m = re.search(
-        re.escape(START_MARKER) + r"\s*window\.Yokdil\.BUILTIN_QUESTIONS\s*=\s*(\[[\s\S]*?\]);\s*" + re.escape(END_MARKER),
-        src,
-    )
-    if not m:
-        raise RuntimeError("js/data/questions.js içinde veri işaretçisi bulunamadı.")
-    data = json.loads(m.group(1))
-    return src, data
+def load_all_existing_sets():
+    """Load all existing questions across js/data/sets/*.js for deduplication, plus extra-pdfs.js."""
+    all_existing = []
+    extra_src = ""
+    extra_list = []
+
+    for js_path in sorted(glob.glob(os.path.join(SETS_DIR, "*.js"))):
+        with open(js_path, "r", encoding="utf-8") as f:
+            txt = f.read()
+        if os.path.abspath(js_path) == os.path.abspath(EXTRA_JS_PATH):
+            extra_src = txt
+            m = re.search(
+                re.escape(START_MARKER) + r"\s*window\.Yokdil\.QUESTION_SETS\.push\((\[[\s\S]*?\])\);\s*" + re.escape(END_MARKER),
+                txt,
+            )
+            if m:
+                extra_list = json.loads(m.group(1))
+                all_existing.extend(extra_list)
+        else:
+            m = re.search(r"window\.Yokdil\.QUESTION_SETS\.push\((\[[\s\S]*?\])\);", txt)
+            if m:
+                try:
+                    all_existing.extend(json.loads(m.group(1)))
+                except Exception:
+                    pass
+
+    return all_existing, extra_src, extra_list
 
 
 def main():
-    if not os.path.exists(DATA_JS_PATH):
-        print("HATA: js/data/questions.js bulunamadı:", DATA_JS_PATH)
+    if not os.path.exists(EXTRA_JS_PATH):
+        print("HATA: js/data/sets/extra-pdfs.js bulunamadı:", EXTRA_JS_PATH)
         return
 
-    src, existing = load_existing_builtin()
-    by_id = {q["id"]: q for q in existing}
-    # Also map by (num, first 50 chars of stem) to preserve curated hints even if examCode varies slightly
-    curated_hints = {
-        (q["num"], q["stem"][:60]): q["hint"]
-        for q in existing
-        if q.get("hint") and "cevap anahtarına göre doğru seçenek" not in q["hint"]
-    }
+    all_existing, extra_src, extra_list = load_all_existing_sets()
+    existing_ids = {q["id"] for q in all_existing if "id" in q}
+    existing_stems = {(q.get("num"), (q.get("stem") or "")[:60]) for q in all_existing}
 
     pdf_files = sorted(glob.glob(os.path.join(BASE_DIR, "**", "*.pdf"), recursive=True))
     print(f"Taranan PDF sayısı: {len(pdf_files)}")
@@ -294,46 +306,40 @@ def main():
             exam_code, parsed = parse_pdf(pdf_path)
             added = 0
             for q in parsed:
-                # Preserve curated hint if stem matches
-                hk = (q["num"], q["stem"][:60])
-                if hk in curated_hints:
-                    q["hint"] = curated_hints[hk]
-                # Avoid duplicate with existing question having same stem
-                dup_existing = next((ex for ex in by_id.values() if ex["num"] == q["num"] and ex["stem"][:60] == q["stem"][:60]), None)
-                if dup_existing:
+                stem_key = (q["num"], q["stem"][:60])
+                if q["id"] in existing_ids or stem_key in existing_stems:
                     continue
-                if q["id"] not in by_id:
-                    by_id[q["id"]] = q
-                    added += 1
-                    total_new += 1
+                extra_list.append(q)
+                existing_ids.add(q["id"])
+                existing_stems.add(stem_key)
+                added += 1
+                total_new += 1
             print(f"  [OK] {os.path.basename(pdf_path):35s} -> {len(parsed):2d} soru bulundu, {added:2d} yeni eklendi ({exam_code})")
         except Exception as e:
             print(f"  [HATA] {os.path.basename(pdf_path)}: {e}")
 
-    merged = sorted(by_id.values(), key=lambda q: (q.get("examCode", ""), q.get("num", 0)), reverse=False)
-    # Sort newest exam year first, question num ascending
     def sort_key(q):
         ym = re.search(r"(20\d{2})", q.get("examCode", ""))
         yr = int(ym.group(1)) if ym else 0
         term = 2 if "/2" in q.get("examCode", "") or "Sonbahar" in q.get("examCode", "") else 1
         return (-yr, -term, q.get("num", 0))
 
-    merged.sort(key=sort_key)
+    extra_list.sort(key=sort_key)
 
     if total_new > 0:
-        json_blob = json.dumps(merged, ensure_ascii=False, indent=2)
-        replacement = f"{START_MARKER}\nwindow.Yokdil.BUILTIN_QUESTIONS = {json_blob};\n{END_MARKER}"
+        json_blob = json.dumps(extra_list, ensure_ascii=False, indent=2)
+        replacement = f"{START_MARKER}\nwindow.Yokdil.QUESTION_SETS.push({json_blob});\n{END_MARKER}"
         new_src = re.sub(
             re.escape(START_MARKER) + r"[\s\S]*?" + re.escape(END_MARKER),
             lambda _: replacement,
-            src,
+            extra_src,
             count=1,
         )
-        with open(DATA_JS_PATH, "w", encoding="utf-8") as f:
+        with open(EXTRA_JS_PATH, "w", encoding="utf-8") as f:
             f.write(new_src)
-        print(f"\nTamamlandı! Toplam {len(merged)} soru js/data/questions.js dosyasına kaydedildi (+{total_new} yeni).")
+        print(f"\nTamamlandı! +{total_new} yeni soru js/data/sets/extra-pdfs.js dosyasına eklendi (Toplam havuz: {len(existing_ids)} soru).")
     else:
-        print(f"\nYeni eklenecek soru yok. Mevcut toplam soru sayısı: {len(merged)}.")
+        print(f"\nYeni eklenecek soru yok. Mevcut toplam soru sayısı: {len(existing_ids)}.")
 
 
 if __name__ == "__main__":
