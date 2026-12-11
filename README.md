@@ -1,42 +1,17 @@
-# YÖKDİL Fen Bilimleri — Kâğıt & Mürekkep Çalışma Atölyesi
+# Ahsen · YÖKDİL Fen Bilimleri Çalışma Atölyesi
 
 **Canlı Adres:** https://hafizbasem.github.io/yokdil-fen-atolyesi/
 
-Bilgisayar, Tablet ve Mobil için birbirinden **%100 bağımsız 3 ayrı arayüz mimarisine** sahip, çevrimdışı da çalışabilen etkileşimli YÖKDİL İngilizce Fen Bilimleri ders çalışma uygulaması.
+Ahsen için özel olarak hazırlanmış; **Bilgisayar**, **Tablet** ve **Mobil** için 3 tamamen bağımsız arayüze ve özel **Ana Sayfa (Home Page)** deneyimine sahip etkileşimli YÖKDİL İngilizce Fen Bilimleri çalışma uygulaması.
 
-## Dosya ve Altyapı Dağılımı
+## Kolay Güncelleme Rehberi
+- **Kişisel notlar, karşılama metni ve kaynak bağlantıları:** `js/data/ahsen-config.js`
+- **Soru bankası (61 soru · 31 resmi çıkmış + 30 Fen örnek · 305 A–E şık analizi):** `js/data/questions.js`
+- **Yeni ÖSYM PDF ekleme:** PDF dosyasını bu klasöre koyup `PDF_EKLE.bat` dosyasını çift tıklayın, ardından `git add -A && git commit -m "yeni sorular" && git push` ile canlı siteyi güncelleyin.
 
-```text
-OYSM/
-├── index.html                 # Ana giriş (GitHub Pages kökü)
-├── yokdil_fen_calisma.html    # Eski yer imleri için index.html yönlendirmesi
-├── assets/
-│   └── favicon.svg            # Vektör uygulama simgesi
-├── css/
-│   ├── tokens.css             # Kâğıt & Gece Mürekkebi renk paleti, yazı tipleri ve animasyonlar
-│   ├── shared.css             # Ortak bileşenler (şıkkı eleme, canlı boşluk doldurma, çözüm analizi, PDF çekmecesi)
-│   ├── desktop.css            # Bilgisayar (≥1100px): 3 sütunlu çalışma masası + sağ dikey ÖSYM optik formu
-│   ├── tablet.css             # Tablet (700–1099px): İkili bölünmüş stüdyo (sol metin/analiz, sağ şık pedi)
-│   └── mobile.css             # Mobil (<700px): 4 alt sekmeli tek-el yerel uygulama görünümü
-├── js/
-│   ├── data/
-│   │   ├── questions.js       # 44 soru (4 kaynak · 220 şık bazlı yanlış/doğru analizi + ipucu) & ÖSYM arşivi
-│   │   └── pdf-importer.js    # Tarayıcı içi ÖSYM PDF/JSON ayrıştırıcısı
-│   ├── core/
-│   │   ├── store.js           # Durum yönetimi, LocalStorage, kronometre, ses ve cihaz yönlendiricisi
-│   │   └── render-parts.js    # Soru kökü, canlı boşluk/cloze yerleşimi, ipucu ve A–E analiz bileşenleri
-│   ├── views/
-│   │   ├── desktopView.js     # Bağımsız Bilgisayar DOM düzeni
-│   │   ├── tabletView.js      # Bağımsız Tablet DOM düzeni
-│   │   └── mobileView.js      # Bağımsız Mobil DOM düzeni
-│   └── app.js                 # Uygulama başlatıcı, cihaz geçişleri ve olay yöneticisi
-├── pdf_ekle.py                # Çevrimdışı toplu ÖSYM PDF birleştirici (js/data/questions.js günceller)
-├── PDF_EKLE.bat               # Tek tık Windows başlatıcı
-└── ing_fenbil08032026.pdf     # 2026-YÖKDİL/1 İngilizce Fen Bilimleri resmi PDF'i
-```
-
-## Öne Çıkan Özellikler
-- **3 Bağımsız Cihaz Arayüzü:** Bilgisayar (`?view=desktop`), Tablet (`?view=tablet`) ve Mobil (`?view=mobile`) görünümleri hem CSS hem de DOM yapısı olarak tamamen ayrıdır; ekran boyutuna göre otomatik seçilir ve uygulama içinden anında değiştirilebilir.
-- **4 Seçilebilir Kaynak (44 Soru):** `2026-YÖKDİL/1 (PDF)`, `2017–2018 YÖKDİL Fen (Çıkmış)`, `Fen · Kelime, Dilbilgisi & Çeviri` ve `Fen · Cloze, Paragraf & Okuma` + sürükle-bırak yeni ÖSYM PDF desteği.
-- **İsteğe Bağlı İpucu (`H`):** Cevabı görmeden önce stratejik Türkçe ipucu açma.
-- **Neden Yanlış? & A–E Analizi:** Her soruda seçilen yanlış şıkkın hatasını, doğru şıkkın gerekçesini ve 5 şıkkın tamamının eleme analizini gösterme.
+## Kaynaklar
+1. **2026-YÖKDİL/1 (8 Mart 2026 · ÖSYM Resmi PDF — 8 soru):** https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10
+2. **2019–2021 YÖKDİL Fen Bilimleri (ÖSYM Resmi Çıkmış — 17 soru):** https://www.osym.gov.tr/SinavGrubu/Index/12
+3. **2017–2018 YÖKDİL Fen Bilimleri (Çıkmış Sorular — 6 soru):** https://www.osym.gov.tr/SinavGrubu/Index/12
+4. **YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri (20 soru):** https://yokdilyds.com/sorular/yokdil/fen
+5. **YÖKDİL Fen · Cloze, Paragraf & Okuma (10 soru):** https://yokdilyds.com/sorular/yokdil/okuma/fen

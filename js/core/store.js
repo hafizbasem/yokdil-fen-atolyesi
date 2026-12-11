@@ -12,8 +12,9 @@ window.Yokdil.Store = (function () {
     collapsedHints: {},  // { [qId]: true }
     gapToggled: {},      // { [qId]: true }
     mobilePassageOpen: {},
-    mode: "focus",       // desktop/tablet: 'focus' | 'booklet'
-    mobileTab: "solve",  // mobile: 'solve' | 'sources' | 'optical' | 'summary'
+    page: "home",        // desktop/tablet: 'home' | 'solve'
+    mode: "focus",       // desktop/tablet solve: 'focus' | 'booklet'
+    mobileTab: "home",   // mobile: 'home' | 'solve' | 'sources' | 'optical' | 'summary'
     viewSummary: false,
     category: "Tümü",
     sourceFilter: "Tümü",
@@ -84,11 +85,16 @@ window.Yokdil.Store = (function () {
   }
 
   function normalizeQuestion(q) {
+    const cfgSrc = (window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.SOURCES) || {};
+    const sid = q.sourceId || q.examCode || "imported";
+    const meta = cfgSrc[sid] || {};
     return {
       ...q,
-      sourceId: q.sourceId || q.examCode || "imported",
-      sourceLabel: q.sourceLabel || q.examCode || "Yüklenen PDF",
-      sourceType: q.sourceType || "Resmi ÖSYM"
+      sourceId: sid,
+      sourceLabel: q.sourceLabel || meta.label || q.examCode || "Yüklenen PDF",
+      sourceType: q.sourceType || meta.type || "Resmi ÖSYM",
+      sourceUrl: q.sourceUrl || meta.url || "https://www.osym.gov.tr/SinavGrubu/Index/12",
+      sourceUrlLabel: meta.urlLabel || (q.sourceUrl ? q.sourceUrl.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : "osym.gov.tr")
     };
   }
 
@@ -101,14 +107,55 @@ window.Yokdil.Store = (function () {
 
   function getSources() {
     const all = getAllQuestions();
+    const cfgSrc = (window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.SOURCES) || {};
     const map = new Map();
     all.forEach(q => {
       if (!map.has(q.sourceId)) {
-        map.set(q.sourceId, { id: q.sourceId, label: q.sourceLabel, type: q.sourceType, count: 0 });
+        const meta = cfgSrc[q.sourceId] || {};
+        map.set(q.sourceId, {
+          id: q.sourceId,
+          label: meta.label || q.sourceLabel,
+          shortLabel: meta.shortLabel || q.sourceLabel,
+          type: meta.type || q.sourceType,
+          url: meta.url || q.sourceUrl,
+          urlLabel: meta.urlLabel || q.sourceUrlLabel || "Kaynak",
+          description: meta.description || "İçe aktarılan ÖSYM YÖKDİL soru kitapçığı.",
+          count: 0,
+          done: 0,
+          ok: 0
+        });
       }
-      map.get(q.sourceId).count++;
+      const entry = map.get(q.sourceId);
+      entry.count++;
+      const r = state.answers[q.id];
+      if (r && r.revealed) {
+        entry.done++;
+        if (r.status === "ok") entry.ok++;
+      }
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).map(s => ({
+      ...s,
+      pctDone: s.count ? Math.round((s.done / s.count) * 100) : 0
+    }));
+  }
+
+  function openSource(sourceId, category) {
+    state.sourceFilter = sourceId || "Tümü";
+    state.category = category || "Tümü";
+    state.currentIndex = 0;
+    state.viewSummary = false;
+    state.page = "solve";
+    state.mobileTab = "solve";
+    playTone("click");
+    notify();
+  }
+
+  function goHome() {
+    state.page = "home";
+    state.mobileTab = "home";
+    state.viewSummary = false;
+    playTone("click");
+    notify();
   }
 
   function getCategoriesForActiveSource() {
@@ -330,6 +377,7 @@ window.Yokdil.Store = (function () {
     });
     state.category = "Tümü";
     state.viewSummary = false;
+    state.page = "solve";
     state.mobileTab = "solve";
     const nextList = getFilteredQuestions();
     const fi = nextList.findIndex(q => wrongIds.includes(q.id));
@@ -391,6 +439,6 @@ window.Yokdil.Store = (function () {
     getAllQuestions, getSources, getCategoriesForActiveSource, getFilteredQuestions, getStats,
     playTone, formatTime, toggleTimer, selectOption, revealAnswer, toggleEliminate,
     toggleClue, toggleAllReasons, toggleHintBox, toggleGap, retryQuestion, resetFiltered,
-    retryWrongs, navigate, jumpTo, addImportedQuestions, clearImported
+    retryWrongs, navigate, jumpTo, addImportedQuestions, clearImported, openSource, goHome
   };
 })();

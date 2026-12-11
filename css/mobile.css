@@ -262,3 +262,58 @@ html[data-device="mobile"] .mb-opt-btn.current { border-color: var(--accent); co
 html[data-device="mobile"] .mb-opt-btn.st-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
 html[data-device="mobile"] .mb-opt-btn.st-err { background: var(--err); border-color: var(--err); color: #fff; }
 html[data-device="mobile"] .mb-opt-btn.st-peek { background: var(--peek); border-color: var(--peek); color: #fff; }
+
+
+/* =====================================================================
+   MOBILE HOME PAGE — Cozy Single-Hand Native Welcome Cover + 5-Tab Nav
+   ===================================================================== */
+html[data-device="mobile"] .mb-tabbar {
+  grid-template-columns: repeat(5, 1fr);
+}
+html[data-device="mobile"] .mb-tab {
+  font-size: 0.63rem;
+}
+
+html[data-device="mobile"] .mb-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  background-image: var(--wash);
+  border: 1px solid var(--rose-border);
+  border-radius: 18px;
+  padding: 20px 16px 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: sheetEnter 260ms var(--ease-out) both;
+}
+
+html[data-device="mobile"] .mb-hero h1 {
+  font-family: var(--font-serif);
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 0;
+}
+
+html[data-device="mobile"] .mb-hero-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--rose);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+html[data-device="mobile"] .mb-home-source {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

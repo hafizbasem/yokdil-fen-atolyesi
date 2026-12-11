@@ -179,3 +179,71 @@ html[data-device="tablet"] .tb-summary-wrap {
   margin: 0 auto;
   width: 100%;
 }
+
+
+/* =====================================================================
+   TABLET HOME PAGE — Balanced 2-Column Studio Dashboard
+   ===================================================================== */
+html[data-device="tablet"] .tb-home-wrap {
+  padding: 16px 18px 34px;
+  max-width: 980px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+html[data-device="tablet"] .tb-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  background-image: var(--wash);
+  border: 1px solid var(--rose-border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) auto;
+  gap: 18px;
+  align-items: center;
+  box-shadow: var(--shadow-card);
+}
+
+html[data-device="tablet"] .tb-hero .botanical-flourish {
+  top: 4px;
+  right: 6px;
+  width: 64px;
+  height: 64px;
+  opacity: 0.16;
+}
+
+html[data-device="tablet"] .tb-hero h1 {
+  font-family: var(--font-serif);
+  font-size: 2.35rem;
+  font-weight: 400;
+  margin: 4px 0 6px;
+  line-height: 1.05;
+}
+
+html[data-device="tablet"] .tb-source-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html[data-device="tablet"] .tb-source-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow-card);
+}
+
+html[data-device="tablet"] .tb-quick-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}

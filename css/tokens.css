@@ -1,59 +1,68 @@
-/* Shared Archival Cotton-Paper & Gece Mürekkebi Design Tokens */
+/* Refined Botanical Stationery Tokens — Gül Kurusu, Lavanta Mürekkep & Fildişi Kâğıt */
 :root {
-  --bg: #F5F1E8;
-  --bg-grid: rgba(24, 22, 19, 0.042);
-  --surface: #FFFDF8;
-  --surface-2: #EFEAE0;
-  --surface-hover: #FAF6ED;
-  --ink: #171614;
-  --ink-soft: #4A463F;
-  --ink-muted: #7C756A;
-  --border: #DDD5C6;
-  --border-strong: #C5BAA6;
-  --accent: #1B4D89;
-  --accent-soft: rgba(27, 77, 137, 0.10);
-  --ok: #14744F;
-  --ok-bg: rgba(20, 116, 79, 0.095);
-  --ok-border: rgba(20, 116, 79, 0.42);
-  --err: #BF3B2C;
-  --err-bg: rgba(191, 59, 44, 0.088);
-  --err-border: rgba(191, 59, 44, 0.42);
-  --peek: #B97312;
-  --peek-bg: rgba(185, 115, 18, 0.10);
-  --shadow-card: 0 1px 0 rgba(23, 22, 20, 0.06), 0 14px 32px -18px rgba(23, 22, 20, 0.14);
-  --shadow-float: 0 14px 36px -12px rgba(23, 22, 20, 0.24);
+  --bg: #FAF6F3;
+  --bg-grid: rgba(110, 79, 140, 0.042);
+  --surface: #FFFDFC;
+  --surface-2: #F4ECF0;
+  --surface-hover: #FCF5F8;
+  --ink: #1F1921;
+  --ink-soft: #534756;
+  --ink-muted: #847789;
+  --border: #E7DCE3;
+  --border-strong: #D2C1CD;
+  --accent: #6E4F8C;
+  --accent-soft: rgba(110, 79, 140, 0.095);
+  --rose: #B85D78;
+  --rose-soft: rgba(184, 93, 120, 0.088);
+  --rose-border: rgba(184, 93, 120, 0.34);
+  --wash: linear-gradient(135deg, rgba(184, 93, 120, 0.08) 0%, rgba(110, 79, 140, 0.085) 100%);
+  --ok: #1D7A58;
+  --ok-bg: rgba(29, 122, 88, 0.095);
+  --ok-border: rgba(29, 122, 88, 0.40);
+  --err: #C0444A;
+  --err-bg: rgba(192, 68, 74, 0.088);
+  --err-border: rgba(192, 68, 74, 0.42);
+  --peek: #B57420;
+  --peek-bg: rgba(181, 116, 32, 0.10);
+  --shadow-card: 0 1px 0 rgba(31, 25, 33, 0.05), 0 14px 34px -18px rgba(110, 79, 140, 0.15);
+  --shadow-float: 0 14px 36px -12px rgba(31, 25, 33, 0.22);
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  --radius: 14px;
-  --radius-sm: 9px;
+  --radius: 15px;
+  --radius-sm: 10px;
   --ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Gece Lavanta — Cozy Dark Plum-Charcoal Mode */
 html[data-theme="ink"] {
-  --bg: #141311;
-  --bg-grid: rgba(242, 236, 223, 0.036);
-  --surface: #1C1B18;
-  --surface-2: #25231F;
-  --surface-hover: #23211D;
-  --ink: #EFEAE0;
-  --ink-soft: #C5BEB0;
-  --ink-muted: #8C8578;
-  --border: #312E28;
-  --border-strong: #474239;
-  --accent: #6BA3E8;
-  --accent-soft: rgba(107, 163, 232, 0.14);
-  --ok: #3CC38C;
-  --ok-bg: rgba(60, 195, 140, 0.12);
-  --ok-border: rgba(60, 195, 140, 0.46);
-  --err: #EE6C5C;
-  --err-bg: rgba(238, 108, 92, 0.12);
-  --err-border: rgba(238, 108, 92, 0.48);
-  --peek: #E8A642;
-  --peek-bg: rgba(232, 166, 66, 0.14);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.55);
-  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+  --bg: #17131A;
+  --bg-grid: rgba(223, 140, 166, 0.038);
+  --surface: #201A24;
+  --surface-2: #2A222F;
+  --surface-hover: #271F2C;
+  --ink: #F4EDF2;
+  --ink-soft: #C9BDCA;
+  --ink-muted: #938699;
+  --border: #362C3C;
+  --border-strong: #4D3F55;
+  --accent: #B898DC;
+  --accent-soft: rgba(184, 152, 220, 0.14);
+  --rose: #DF8CA6;
+  --rose-soft: rgba(223, 140, 166, 0.13);
+  --rose-border: rgba(223, 140, 166, 0.38);
+  --wash: linear-gradient(135deg, rgba(223, 140, 166, 0.11) 0%, rgba(184, 152, 220, 0.12) 100%);
+  --ok: #46C794;
+  --ok-bg: rgba(70, 199, 148, 0.12);
+  --ok-border: rgba(70, 199, 148, 0.46);
+  --err: #EE757B;
+  --err-bg: rgba(238, 117, 123, 0.12);
+  --err-border: rgba(238, 117, 123, 0.46);
+  --peek: #E8AB52;
+  --peek-bg: rgba(232, 171, 82, 0.14);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.58);
+  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.68);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -71,10 +80,13 @@ html, body {
 
 body {
   background-image:
+    radial-gradient(circle at 12% 8%, var(--rose-soft), transparent 36%),
+    radial-gradient(circle at 88% 12%, var(--accent-soft), transparent 38%),
     linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: -1px -1px;
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+  background-attachment: fixed;
 }
 
 @keyframes sheetEnter {
@@ -90,7 +102,7 @@ body {
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes stampPop {
-  0% { opacity: 0; transform: scale(1.16) rotate(-2deg); }
+  0% { opacity: 0; transform: scale(1.14) rotate(-2deg); }
   100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 @keyframes gapSnap {

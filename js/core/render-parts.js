@@ -284,8 +284,26 @@ window.Yokdil.Parts = (function () {
     `;
   }
 
+  function botanicalFlourishHtml() {
+    return `
+      <svg class="botanical-flourish" width="78" height="78" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 82 C36 62, 54 44, 82 18" />
+        <path d="M44 56 C38 42, 46 30, 58 34 C54 46, 50 52, 44 56 Z" />
+        <path d="M58 42 C72 38, 82 46, 76 58 C66 54, 62 48, 58 42 Z" />
+        <path d="M32 68 C22 60, 22 48, 34 48 C36 56, 36 62, 32 68 Z" />
+        <circle cx="82" cy="18" r="2.2" fill="currentColor" />
+      </svg>
+    `;
+  }
+
+  function sourceLinkHtml(url, label) {
+    if (!url) return "";
+    return `<a class="source-link" href="${esc(url)}" target="_blank" rel="noopener" data-external-link="1" title="Resmi kaynağı yeni sekmede aç">${esc(label || "Kaynak")} ↗</a>`;
+  }
+
   return {
     esc, stemHtml, passageHtml, optionsHtml, clueHtml, solutionHtml,
-    statusStampHtml, gaugeRingHtml, summaryPanelHtml, deviceSwitcherHtml
+    statusStampHtml, gaugeRingHtml, summaryPanelHtml, deviceSwitcherHtml,
+    botanicalFlourishHtml, sourceLinkHtml
   };
 })();

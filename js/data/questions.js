@@ -5,7 +5,7 @@ window.Yokdil.BUILTIN_QUESTIONS = [
   {
     "id": "2026-YÖKDİL/1-Q3",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -29,12 +29,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'admissible' (kabul edilebilir, hukuken geçerli) maliyet büyüklüğünü değil uygunluk/kabul edilebilirlik durumunu ifade eder.",
       "D": "'attainable' (ulaşılabilir, elde edilebilir) herkesin erişebileceği anlamı verir; cümledeki tekel vurgusuyla çelişir.",
       "E": "'reliable' (güvenilir) maliyet miktarı için kullanılan bir sıfat değildir ve cümle mantığını kurmaz."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
   },
   {
     "id": "2026-YÖKDİL/1-Q8",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -58,12 +59,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'to be acting' süreç vurgular (gereksiz); 'must split off' ise 'ayrılmak zorundadır' diyerek anlamı fazla katılaştırır.",
       "D": "'having acted' daha önce tamamlanmış eylem bildirir; koordinasyon geliştirmekle aynı anda/amaç ilişkisi kurmaz.",
       "E": "'acted' edilgen/geçmiş ortaç olarak özneyle uyumsuzdur; 'could' da cümlede geçmiş bağlamı olmadan 'can' kadar doğrudan genel yetenek vermez."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
   },
   {
     "id": "2026-YÖKDİL/1-Q19",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -87,12 +89,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'so + sıfat (influential) + that + tam cümle' kuralına birebir uyar ve 'ruh hali üzerinde o kadar etkili ki umut kimyasalları lakabı takılmış' anlamını verir.",
       "D": "'such ... that' kalıbı mutlaka bir isim tamlaması ister ('such an influential cocktail that'); tek başına sıfatla ('influential') kullanılmaz.",
       "E": "'whether / or' (ister ... ister / -ip -mediği) belirsizlik veya koşul bildirir, sonuç cümlesi kurmaz."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
   },
   {
     "id": "2026-YÖKDİL/1-Q36",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -116,12 +119,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Omurgalıların boyutça büyüme eğiliminden bahseder; bunun azınlık olmalarıyla ('true minorities') mantıksal bir zıtlığı yoktur.",
       "D": "Çoğu hayvanın omurgalılardan daha kalabalık olduğunu söyler; bu ikinci cümleyle aynı yöndedir, 'however' zıtlığına uymaz.",
       "E": "Omurgalıları tanımlamanın zorluğundan söz eder; 'ancak bu canlılar gerçekte azınlıktadır' ifadesiyle zıtlık oluşturmaz."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
   },
   {
     "id": "2026-YÖKDİL/1-Q46",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -145,12 +149,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'Although' → 'öne sürmüş olsa da' ve 'did not gain acceptance until ... developed' → 'geliştirene kadar kabul görmemiştir' yapılarını eksiksiz ve doğru sırayla çevirir.",
       "D": "'until' yerine 'geliştirmeden önce' diyerek fikrin sonrasında kabul gördüğü anlamını kaybetmiştir; ayrıca 'Although' yerine 'fakat' kullanmıştır.",
       "E": "'Although' yan cümlesini 'ancak' ile sıralı cümleye dönüştürmüş ve 'until Wegener developed' yerine '1912’ye kadar' diyerek odak kayması yaratmıştır."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
   },
   {
     "id": "2026-YÖKDİL/1-Q52",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -174,12 +179,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'anlamına gelebilir' olasılığını 'means' (anlamına gelir) yapıp kesinleştirmiş ve 'may have to be destroyed' (yıkılmak zorunda kalabilir) gibi kaynakta olmayan zorunluluk eklemiştir.",
       "D": "'Causing issues for computers' kısaltmasıyla özne-yüklem yapısını ters çevirmiş ve 'sebep olmaktadır' ana yüklemini yan yargıya indirgemiştir.",
       "E": "'That ...' özne cümleciği ('sahip olması'), 'is causing issues for computers' ('sorunlara sebep olmaktadır') ve 'may mean destroying' ('yıkmak anlamına gelebilir') ile birebir eşleşir."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
   },
   {
     "id": "2026-YÖKDİL/1-Q54",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -203,12 +209,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'However' ile önceki geometri başarısına sınırlama getirir ve sayılar teorisi/cebir gibi diğer alanları çözemediğini belirterek sonraki 'wider range of problems' cümlesine tam köprü kurar.",
       "D": "Pekiştirmeli öğrenme (reinforcement learning) yönteminden bahsederek konu akışından kopar; 'Thus' ile mantıksal bağ kurmaz.",
       "E": "Yapay zekânın nefes kesici ilerleme hızından söz eden genel bir yorumdur; yeni model çıkarma gerekçesini açıklamaz."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
   },
   {
     "id": "2026-YÖKDİL/1-Q61",
     "sourceId": "osym-2026-1",
-    "sourceLabel": "2026-YÖKDİL/1 (PDF'iniz)",
+    "sourceLabel": "2026-YÖKDİL/1 (8 Mart 2026)",
     "sourceType": "Resmi ÖSYM",
     "exam": "2026-YÖKDİL/1 (8 Mart 2026)",
     "examCode": "2026-YÖKDİL/1",
@@ -232,6 +239,517 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "(III) 'According to this theory' ifadesiyle (I)'deki Standart Model'in sonucunu (madde ve antimaddenin birbirini yok etmesi) açıklar.",
       "D": "(IV) 'after this great annihilation' ifadesiyle doğrudan (III)'teki yok oluşa bağlanıp madde-antimadde dengesizliğini tanımlar.",
       "E": "(V) 'This existential anomaly' ifadesiyle (IV)'teki dengesizliği özetleyerek paragrafı kapatır."
+    },
+    "sourceUrl": "https://www.osym.gov.tr/2026yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10"
+  },
+  {
+    "id": "2019-SONBAHAR-Q1",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2019yokdil-sonbahar-donemi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2019-YÖKDİL Sonbahar (3 Kasım 2019)",
+    "examCode": "2019-YÖKDİL",
+    "num": 1,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "In regions with a relatively dry climate, intensive cultivation by farmers can have terrible ----, draining water sources, and causing soil erosion.",
+    "options": {
+      "A": "consequences",
+      "B": "assumptions",
+      "C": "functions",
+      "D": "distinctions",
+      "E": "observations"
+    },
+    "answer": "A",
+    "clue": "Boşluktan sonra iki yıkıcı sonuç sayılıyor: 'draining water sources, and causing soil erosion' (su kaynaklarını tüketmek ve toprak erozyonuna yol açmak). 'terrible ----' tamlaması hangi isimle tamamlanır?",
+    "hint": "Yoğun tarımın su kaynaklarını tüketmesi ve erozyona yol açması korkunç <strong>sonuçlar (consequences)</strong> doğurduğunu gösterir.",
+    "optionReasons": {
+      "A": "'consequences' (sonuçlar) 'terrible consequences' eşdizimini kurar ve arkasından gelen iki olumsuz sonucu tam karşılar.",
+      "B": "'assumptions' (varsayımlar) tarımsal faaliyetlerin fiziksel çevre üzerindeki sonuçlarını anlatmaz.",
+      "C": "'functions' (işlevler) su tüketimi ve erozyon gibi yıkıcı etkileri ifade etmek için kullanılmaz.",
+      "D": "'distinctions' (ayrımlar, farklar) 'terrible' sıfatı ve çevre tahribatı bağlamıyla uyumsuzdur.",
+      "E": "'observations' (gözlemler) bir eylemin doğurduğu sonuç değil, gözlemleme çıktısıdır."
+    }
+  },
+  {
+    "id": "2019-SONBAHAR-Q2",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2019yokdil-sonbahar-donemi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2019-YÖKDİL Sonbahar (3 Kasım 2019)",
+    "examCode": "2019-YÖKDİL",
+    "num": 2,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "The spectacular discoveries and ---- in molecular biology in the last fifty years have created a gene-based medical revolution.",
+    "options": {
+      "A": "delays",
+      "B": "celebrations",
+      "C": "difficulties",
+      "D": "achievements",
+      "E": "limitations"
+    },
+    "answer": "D",
+    "clue": "'spectacular discoveries and ----' (muhteşem keşifler ve ...) paralel yapısına ve 'created a gene-based medical revolution' (gen temelli tıbbi devrim yarattı) olumlu sonucuna bak!",
+    "hint": "Moleküler biyolojideki muhteşem keşifler ve <strong>başarılar (achievements)</strong> gen temelli bir tıbbi devrim yaratmıştır.",
+    "optionReasons": {
+      "A": "'delays' (gecikmeler) olumsuz bir isimdir; tıbbi devrim yaratan olumlu etkenlerle çelişir.",
+      "B": "'celebrations' (kutlamalar) bilimsel devrime yol açan bilimsel kazanımları ifade etmez.",
+      "C": "'difficulties' (zorluklar) 'spectacular discoveries and...' olumlu paralelliğini bozar.",
+      "D": "'achievements' (başarılar, kazanımlar) 'discoveries and achievements' bilimsel eşdizimiyle tıbbi devrimi tam karşılar.",
+      "E": "'limitations' (sınırlamalar) olumsuz bir anlam taşır, cümledeki devrimci ilerlemeyle uyuşmaz."
+    }
+  },
+  {
+    "id": "2019-SONBAHAR-Q3",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2019yokdil-sonbahar-donemi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2019-YÖKDİL Sonbahar (3 Kasım 2019)",
+    "examCode": "2019-YÖKDİL",
+    "num": 3,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "In recent years ---- efforts have been made in introducing improved forest harvesting practices to tropical forests to support sustainable forest management.",
+    "options": {
+      "A": "considerable",
+      "B": "deniable",
+      "C": "vulnerable",
+      "D": "habitable",
+      "E": "changeable"
+    },
+    "answer": "A",
+    "clue": "Boşluktan hemen sonra 'efforts' (çabalar) ismi geliyor. 'Büyük / kayda değer çabalar gösterildi' anlamındaki klasik YÖKDİL sıfat eşdizimini bul!",
+    "hint": "Sürdürülebilir orman yönetimini desteklemek için son yıllarda <strong>önemli / kayda değer (considerable)</strong> çabalar gösterilmiştir ('considerable efforts').",
+    "optionReasons": {
+      "A": "'considerable' (önemli, kayda değer, hatırı sayılır) 'considerable efforts' şeklinde en yaygın akademik eşdizimdir.",
+      "B": "'deniable' (inkâr edilebilir) çabaların büyüklüğünü değil inkâr edilebilirliğini bildirir, bağlama uymaz.",
+      "C": "'vulnerable' (savunmasız, kırılgan) ekosistem veya canlılar için kullanılır; 'efforts' sıfatı olmaz.",
+      "D": "'habitable' (yaşanabilir) gezegen veya çevre için kullanılır, 'çabalar' ile anlamsızdır.",
+      "E": "'changeable' (değişken) hava durumu gibi kavramlar içindir; olumlu çaba vurgusu vermez."
+    }
+  },
+  {
+    "id": "2019-SONBAHAR-Q4",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2019yokdil-sonbahar-donemi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2019-YÖKDİL Sonbahar (3 Kasım 2019)",
+    "examCode": "2019-YÖKDİL",
+    "num": 4,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Asian sea bass, a fish species farmed in several Asian countries, feed ---- on small crustaceans (crab, shrimp, etc.) and later switch to fish as they grow up.",
+    "options": {
+      "A": "openly",
+      "B": "firmly",
+      "C": "initially",
+      "D": "mutually",
+      "E": "virtually"
+    },
+    "answer": "C",
+    "clue": "Cümlenin ikinci yarısındaki 'and LATER switch to fish as they grow up' (ve büyüdükçe SONRADAN balığa geçerler) zaman zıtlığına dikkat et! 'Later'ın karşılığı hangisi?",
+    "hint": "Devamındaki <em>and later switch to fish</em> ('sonradan balığa geçerler') ifadesi, öncesinde <strong>başlangıçta / ilk olarak (initially)</strong> küçük kabuklularla beslendiklerini gösterir.",
+    "optionReasons": {
+      "A": "'openly' (açıkça) beslenme aşamaları arasındaki zaman sıralamasını ('... and later') kurmaz.",
+      "B": "'firmly' (sıkıca, kesin olarak) zaman geçişi ('later') ile eşleşen bir zarf değildir.",
+      "C": "'initially' (başlangıçta, ilk başta) devamındaki 'and later' (ve sonradan) ile kusursuz zaman karşıtlığı oluşturur.",
+      "D": "'mutually' (karşılıklı olarak) iki taraf arasındaki etkileşimi bildirir, beslenme sırasını anlatmaz.",
+      "E": "'virtually' (neredeyse) genellikle 'all / every / impossible' gibi ifadelerle kullanılır; 'later' ile zaman sırası kurmaz."
+    }
+  },
+  {
+    "id": "2019-SONBAHAR-Q5",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2019yokdil-sonbahar-donemi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2019-YÖKDİL Sonbahar (3 Kasım 2019)",
+    "examCode": "2019-YÖKDİL",
+    "num": 5,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Infectious microbes from animals can be ---- directly to humans through an animal bite, or indirectly through the bite of insects that feed on both animals and humans.",
+    "options": {
+      "A": "sentenced",
+      "B": "designated",
+      "C": "restricted",
+      "D": "transmitted",
+      "E": "adjusted"
+    },
+    "answer": "D",
+    "clue": "'Infectious microbes from animals ... directly to humans through an animal bite' (Hayvanlardan gelen bulaşıcı mikroplar bir hayvan ısırığı yoluyla insanlara ...): Hastalık/mikrop için kullanılan temel fiil hangisi?",
+    "hint": "Bulaşıcı mikropların hayvanlardan insanlara ısırık yoluyla <strong>bulaştırılması / aktarılması (transmitted)</strong> 'transmit to' kalıbıyla ifade edilir.",
+    "optionReasons": {
+      "A": "'sentenced' (mahkûm edilmek) hukuki bir terimdir, mikropların bulaşması için kullanılmaz.",
+      "B": "'designated' (atanmak, belirlenmek) görev veya alan tahsisi içindir, hastalık geçişini anlatmaz.",
+      "C": "'restricted' (kısıtlanmak) 'directly to humans through a bite' bulaşma yoluyla çelişir.",
+      "D": "'transmitted' (bulaştırılmak, aktarılmak) enfeksiyon ve mikropların canlıdan canlıya geçişinin temel bilim terimidir.",
+      "E": "'adjusted' (ayarlanmak, uyum sağlamak) mekanik ayar veya adaptasyon içindir, mikrop bulaşması anlamı vermez."
+    }
+  },
+  {
+    "id": "2019-SONBAHAR-Q6",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2019yokdil-sonbahar-donemi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2019-YÖKDİL Sonbahar (3 Kasım 2019)",
+    "examCode": "2019-YÖKDİL",
+    "num": 6,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Known for their devoted parental care, treehopper mothers ---- their offspring until the young hoppers are old enough to fly away.",
+    "options": {
+      "A": "bring about",
+      "B": "watch over",
+      "C": "put on",
+      "D": "give up",
+      "E": "keep off"
+    },
+    "answer": "B",
+    "clue": "'devoted parental care' (özverili ebeveyn bakımı) ifadesi cevabı ele veriyor: Anne böcekler yavruları uçabilecek yaşa gelene kadar onlara ne yapar?",
+    "hint": "Özverili ebeveyn bakımıyla bilinen anneler, yavruları uçabilecek yaşa gelene kadar onları <strong>gözetler / koruyup kollar (watch over)</strong>.",
+    "optionReasons": {
+      "A": "'bring about' (sebep olmak, yol açmak) ebeveynin yavrusunu koruması anlamını vermez.",
+      "B": "'watch over' (gözetlemek, göz kulak olmak, korumak) 'devoted parental care' ifadesiyle birebir örtüşür.",
+      "C": "'put on' (giymek, kilo almak, sahnelemek) yavru bakımı bağlamıyla ilgisizdir.",
+      "D": "'give up' (vazgeçmek, bırakmak) özverili ebeveyn bakımıyla tamamen zıttır.",
+      "E": "'keep off' (uzak durmak, uzak tutmak) yavrulara göz kulak olmayı değil mesafe koymayı anlatır."
+    }
+  },
+  {
+    "id": "2020-1-Q1",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2020yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2020-YÖKDİL/1 (1 Mart 2020)",
+    "examCode": "2020-YÖKDİL/1",
+    "num": 1,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Scientific discoveries may be made simultaneously by scientists working independently, but almost every ---- depends on previous work and theories.",
+    "options": {
+      "A": "expense",
+      "B": "precaution",
+      "C": "threat",
+      "D": "advance",
+      "E": "decline"
+    },
+    "answer": "D",
+    "clue": "İlk yarıdaki 'Scientific discoveries' (bilimsel keşifler) kavramını ikinci yarıda karşılayan olumlu bilimsel 'ilerleme / gelişme' anlamındaki ismi seç!",
+    "hint": "Bilimsel keşifler bağımsız yapılsa da neredeyse her bilimsel <strong>ilerleme / atılım (advance)</strong> önceki çalışmalara ve teorilere dayanır.",
+    "optionReasons": {
+      "A": "'expense' (masraf, harcama) önceki teorilere dayanan bilimsel keşif kavramını karşılamaz.",
+      "B": "'precaution' (önlem, tedbir) riskten kaçınma içindir; bilimsel keşiflerin karşılığı değildir.",
+      "C": "'threat' (tehdit) olumsuz bir kavramdır ve bilimsel keşiflerle uyuşmaz.",
+      "D": "'advance' (ilerleme, atılım, gelişme) 'Scientific discoveries' kavramının devamı olarak 'depends on previous work' ile tam örtüşür.",
+      "E": "'decline' (düşüş, gerileme) bilimsel keşif ve ilerleme bağlamına terstir."
+    }
+  },
+  {
+    "id": "2020-1-Q4",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2020yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2020-YÖKDİL/1 (1 Mart 2020)",
+    "examCode": "2020-YÖKDİL/1",
+    "num": 4,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "A volcanic catastrophe is often thousands of years in the making – many volcanoes gain strength for millennia before an ---- powerful explosion occurs.",
+    "options": {
+      "A": "immensely",
+      "B": "insufficiently",
+      "C": "adversely",
+      "D": "inconveniently",
+      "E": "elaborately"
+    },
+    "answer": "A",
+    "clue": "Boşluk 'powerful' (güçlü) sıfatını dereceleyen bir zarf istiyor ve öncesinde 'volcanic catastrophe / gain strength for millennia' (binlerce yıl güç biriktiren volkanik felaket) vurgusu var!",
+    "hint": "Binlerce yıl boyunca güç biriktiren yanardağların yol açtığı patlama <strong>son derece / muazzam ölçüde (immensely)</strong> güçlüdür.",
+    "optionReasons": {
+      "A": "'immensely' (son derece, muazzam ölçüde) 'powerful' sıfatını güçlendiren derece zarfıdır ve 'catastrophe' bağlamıyla tam uyuşur.",
+      "B": "'insufficiently' (yetersiz derecede) 'volcanic catastrophe' (felaket) büyüklüğüyle çelişir.",
+      "C": "'adversely' (olumsuz biçimde) genellikle 'affect' gibi fiilleri niteler; 'powerful' sıfatının önüne gelmez.",
+      "D": "'inconveniently' (uygunsuz/elverişsiz biçimde) patlamanın yıkıcı gücünü değil zamanlama/konum rahatsızlığını anlatır.",
+      "E": "'elaborately' (ayrıntılı/özenli biçimde) el işçiliği veya plan için kullanılır, volkanik patlama gücünü nitelemez."
+    }
+  },
+  {
+    "id": "2020-2-Q1",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2020yokdil2-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2020-YÖKDİL/2 (28 Şubat 2021)",
+    "examCode": "2020-YÖKDİL/2",
+    "num": 1,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Titanium is the element most commonly added to steel because it increases its strength and ---- to corrosion.",
+    "options": {
+      "A": "destruction",
+      "B": "specialty",
+      "C": "pattern",
+      "D": "achievement",
+      "E": "resistance"
+    },
+    "answer": "E",
+    "clue": "Boşluktan hemen sonraki 'to corrosion' (korozyona/aşınmaya karşı) yapısına ve 'increases its strength and ----' (dayanımını ve ... artırır) paralelliğine bak!",
+    "hint": "Titanyum çeliğin hem mukavemetini hem de korozyona karşı <strong>direncini / dayanıklılığını (resistance to corrosion)</strong> artırır.",
+    "optionReasons": {
+      "A": "'destruction' (yıkım, tahribat) çeliği güçlendirmek için titanyum ekleme amacıyla tamamen çelişir.",
+      "B": "'specialty' (uzmanlık alanı) malzeme mühendisliğinde korozyon özelliği için kullanılmaz.",
+      "C": "'pattern' (örüntü, desen) 'to corrosion' ile anlamlı bir malzeme özelliği oluşturmaz.",
+      "D": "'achievement' (başarı) bir metalin korozyon karşısındaki kimyasal özelliğini anlatmaz.",
+      "E": "'resistance' (direnç, dayanıklılık) 'resistance to corrosion' (korozyona direnç) şeklinde birebir teknik eşdizimdir."
+    }
+  },
+  {
+    "id": "2020-2-Q2",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2020yokdil2-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2020-YÖKDİL/2 (28 Şubat 2021)",
+    "examCode": "2020-YÖKDİL/2",
+    "num": 2,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "An organism's metabolism is a set of chemical processes by which it obtains energy ---- the nutrients it consumes and then uses this energy ---- basic life functions.",
+    "options": {
+      "A": "at / through",
+      "B": "upon / about",
+      "C": "from / for",
+      "D": "into / with",
+      "E": "to / over"
+    },
+    "answer": "C",
+    "clue": "İki temel edat kalıbı: 'obtain energy ---- nutrients' (besinlerDEN enerji elde etmek) ve 'use this energy ---- basic life functions' (temel yaşam işlevleri İÇİN kullanmak).",
+    "hint": "Besinler<strong>den</strong> enerji elde etmek <strong>obtain ... from</strong>, temel yaşam işlevleri <strong>için</strong> kullanmak ise <strong>use ... for</strong> edatlarıyla kurulur.",
+    "optionReasons": {
+      "A": "'obtain energy at nutrients' kaynak bildiren edat olarak yanlıştır ('from' gerekir).",
+      "B": "'obtain upon' ve 'use about' İngilizce edat eşdizimlerine aykırıdır.",
+      "C": "'obtain energy from nutrients' (besinlerden enerji elde etmek) ve 'use energy for basic life functions' (temel işlevler için kullanmak) tamamen doğrudur.",
+      "D": "'obtain into' yönelme bildirir, oysa enerji besinlerden alınır ('from').",
+      "E": "'obtain to' ve 'use over' cümledeki kaynak ve amaç ilişkisini kurmaz."
+    }
+  },
+  {
+    "id": "2021-1-Q1",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2021yokdil1-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2021-YÖKDİL/1 (28 Mart 2021)",
+    "examCode": "2021-YÖKDİL/1",
+    "num": 1,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "At just the right distance from the Sun for water to exist in liquid form on the surface, Earth has vast oceans, an oxygen-rich atmosphere, and a huge ---- of life forms from bacteria to plants and animals.",
+    "options": {
+      "A": "diversity",
+      "B": "measurement",
+      "C": "durability",
+      "D": "implication",
+      "E": "identification"
+    },
+    "answer": "A",
+    "clue": "'a huge ---- of life forms from bacteria to plants and animals' (bakterilerden bitkilere ve hayvanlara kadar yaşam biçimlerinin muazzam bir ...): 'from X to Y' yelpazesi hangi kelimeyi çağırır?",
+    "hint": "Bakterilerden bitkilere ve hayvanlara uzanan geniş yelpaze, yaşam biçimlerinin muazzam bir <strong>çeşitliliğine (diversity)</strong> işaret eder.",
+    "optionReasons": {
+      "A": "'diversity' (çeşitlilik) 'a huge diversity of life forms from bacteria to plants and animals' ifadesiyle birebir örtüşür.",
+      "B": "'measurement' (ölçüm) canlı türlerinin zengin yelpazesini anlatmaz.",
+      "C": "'durability' (dayanıklılık) malzeme ömrü içindir; 'from bacteria to plants and animals' ile uyumsuzdur.",
+      "D": "'implication' (çıkarım, ima, olası sonuç) biyolojik çeşitlilik anlamı vermez.",
+      "E": "'identification' (tanımlama, kimlik tespiti) 'a huge ... of life forms' yapısına anlamca uymaz."
+    }
+  },
+  {
+    "id": "2021-2-Q1",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2021yokdil2-sinavi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2021-YÖKDİL/2 (29 Ağustos 2021)",
+    "examCode": "2021-YÖKDİL/2",
+    "num": 1,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Beginning in the 1970s, a number of highly-publicised hazardous waste crises led public health authorities to recognise hazardous wastes as a significant ---- to the environment.",
+    "options": {
+      "A": "temptation",
+      "B": "objection",
+      "C": "threat",
+      "D": "approach",
+      "E": "investment"
+    },
+    "answer": "C",
+    "clue": "'hazardous waste crises' (tehlikeli atık krizleri) halk sağlığı yetkililerinin tehlikeli atıkları çevreye yönelik önemli bir ne olarak görmesine yol açmıştır? ('---- to the environment')",
+    "hint": "Tehlikeli atık krizleri, bu atıkların çevre için ciddi bir <strong>tehdit (threat to the environment)</strong> olarak tanınmasına yol açmıştır.",
+    "optionReasons": {
+      "A": "'temptation' (cazibe, ayartma) tehlikeli atıkların çevreye zararıyla tamamen ilgisizdir.",
+      "B": "'objection' (itiraz) bir fikre veya karara karşı yapılır, atıkların çevre üzerindeki etkisini anlatmaz.",
+      "C": "'threat' (tehdit) 'a significant threat to the environment' şeklinde klasik YÖKDİL eşdizimidir.",
+      "D": "'approach' (yaklaşım) bir soruna bakış açısı veya yöntemdir; tehlikeli atıkların kendisi bir yaklaşım değildir.",
+      "E": "'investment' (yatırım) olumlu finansal/kaynak aktarımıdır, tehlikeli atık krizleriyle çelişir."
+    }
+  },
+  {
+    "id": "2021-2-Q2",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2021yokdil2-sinavi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2021-YÖKDİL/2 (29 Ağustos 2021)",
+    "examCode": "2021-YÖKDİL/2",
+    "num": 2,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Like most creatures of wetlands, certain species of toads have suffered large population ---- through losses of their natural habitats.",
+    "options": {
+      "A": "attempts",
+      "B": "opportunities",
+      "C": "declines",
+      "D": "habits",
+      "E": "productions"
+    },
+    "answer": "C",
+    "clue": "'have suffered large population ---- through losses of their natural habitats' (doğal yaşam alanlarının kaybı nedeniyle büyük popülasyon ... yaşadı/maruz kaldı). 'suffer' fiili olumsuz bir isim ister!",
+    "hint": "Doğal yaşam alanlarının kaybı nedeniyle kurbağa türleri büyük popülasyon <strong>düşüşleri / azalmaları (population declines)</strong> yaşamıştır.",
+    "optionReasons": {
+      "A": "'attempts' (girişimler) 'suffer population attempts' şeklinde anlamlı bir biyolojik ifade değildir.",
+      "B": "'opportunities' (fırsatlar) olumludur; 'suffer' ve 'habitat loss' ile tamamen çelişir.",
+      "C": "'declines' (düşüşler, azalmalar) 'suffer large population declines' eşdizimiyle yaşam alanı kaybının sonucunu tam verir.",
+      "D": "'habits' (alışkanlıklar) habitat kaybıyla 'suffered large population ...' yapısına uymaz.",
+      "E": "'productions' (üretimler) doğal tür popülasyonu kaybını ifade etmez."
+    }
+  },
+  {
+    "id": "2021-2-Q3",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2021yokdil2-sinavi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2021-YÖKDİL/2 (29 Ağustos 2021)",
+    "examCode": "2021-YÖKDİL/2",
+    "num": 3,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "Engineers have long recognised that the movement of tidal currents might be an environmentally safe and ---- source of power for human use.",
+    "options": {
+      "A": "challenging",
+      "B": "efficient",
+      "C": "devastating",
+      "D": "vulnerable",
+      "E": "irregular"
+    },
+    "answer": "B",
+    "clue": "'environmentally safe and ---- source of power' yapısında 'and' bağlacı iki OLUMLU sıfatı birbirine bağlıyor! Şıklardaki tek olumlu enerji kaynağı sıfatı hangisi?",
+    "hint": "<em>environmentally safe and ...</em> yapısıyla paralel olarak gelgit akıntılarının <strong>verimli (efficient)</strong> bir enerji kaynağı olabileceği anlatılmaktadır.",
+    "optionReasons": {
+      "A": "'challenging' (zorlayıcı) 'safe and ...' olumlu enerji kaynağı nitelendirmesine paralel değildir.",
+      "B": "'efficient' (verimli, etkin) 'environmentally safe and efficient source of power' ile tam olumlu paralellik kurar.",
+      "C": "'devastating' (yıkıcı) 'environmentally safe' ile doğrudan çelişir.",
+      "D": "'vulnerable' (savunmasız, kırılgan) olumsuz bir sıfattır, olumlu 'and' yapısına uymaz.",
+      "E": "'irregular' (düzensiz) hem olumsuzdur hem de gelgit akıntıları zaten son derece düzenli/öngörülebilirdir."
+    }
+  },
+  {
+    "id": "2021-2-Q4",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2021yokdil2-sinavi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2021-YÖKDİL/2 (29 Ağustos 2021)",
+    "examCode": "2021-YÖKDİL/2",
+    "num": 4,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "When Venus passed in front of the Sun in 1769, astronomers were able to measure the distance from Earth to the Sun ---- for the first time.",
+    "options": {
+      "A": "deliberately",
+      "B": "coherently",
+      "C": "urgently",
+      "D": "accurately",
+      "E": "slightly"
+    },
+    "answer": "D",
+    "clue": "'measure the distance from Earth to the Sun ---- for the first time' (Dünya ile Güneş arasındaki mesafeyi ilk kez ... ölçebildiler). 'measure' (ölçmek) fiilinin en klasik zarfı hangisi?",
+    "hint": "Gökbilimciler 1769'da Dünya'nın Güneş'e uzaklığını ilk kez <strong>doğru / isabetli bir şekilde (accurately)</strong> ölçebilmişlerdir.",
+    "optionReasons": {
+      "A": "'deliberately' (kasten, bilerek) mesafe ölçümünün bilimsel hassasiyetini anlatmaz.",
+      "B": "'coherently' (tutarlı bir biçimde) genellikle konuşma veya metin için kullanılır, mesafe ölçümü için değil.",
+      "C": "'urgently' (acilen) 1769'daki Venüs geçişiyle elde edilen ölçüm başarısını ifade etmez.",
+      "D": "'accurately' (doğru/isabetli biçimde) 'measure ... accurately' şeklinde bilimsel ölçümün temel zarfıdır.",
+      "E": "'slightly' (hafifçe, biraz) 'mesafeyi biraz ölçtüler' gibi anlamsız bir ifade doğurur."
+    }
+  },
+  {
+    "id": "2021-2-Q5",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2021yokdil2-sinavi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2021-YÖKDİL/2 (29 Ağustos 2021)",
+    "examCode": "2021-YÖKDİL/2",
+    "num": 5,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "The Italian scientist Spallanzani was the first to ---- the mystery of how bats could see and hunt in total darkness with some ingenious experiments.",
+    "options": {
+      "A": "extract",
+      "B": "resolve",
+      "C": "dissolve",
+      "D": "excavate",
+      "E": "magnify"
+    },
+    "answer": "B",
+    "clue": "Boşluktan hemen sonraki 'the mystery' (gizemi) nesnesine bak! Zekice deneylerle bir gizemi 'çözmek / aydınlatmak' hangi fiildir? (B ve C şıklarını karıştırmamaya dikkat!)",
+    "hint": "Spallanzani yarasaların zifiri karanlıkta nasıl avlandığı gizemini zekice deneylerle <strong>çözen (resolve the mystery)</strong> ilk bilim insanıdır.",
+    "optionReasons": {
+      "A": "'extract' (çıkarmak, özüt elde etmek) fiziksel madde veya veri çekmek içindir, 'mystery' ile kullanılmaz.",
+      "B": "'resolve' (çözmek, çözüme kavuşturmak) 'resolve a mystery / problem' şeklinde tam eşdizim oluşturur.",
+      "C": "'dissolve' (çözünmek, eritmek) kimyasal erime anlamındadır; gizem çözmek için 'resolve' kullanılır.",
+      "D": "'excavate' (kazı yapmak) arkeolojik kazı fiilidir, 'mystery' nesnesiyle uyumsuzdur.",
+      "E": "'magnify' (büyütmek) mikroskop/mercek ile büyütme içindir, gizemi çözmek anlamına gelmez."
+    }
+  },
+  {
+    "id": "2021-2-Q6",
+    "sourceId": "osym-2019-2021",
+    "sourceLabel": "2019–2021 YÖKDİL Fen (ÖSYM)",
+    "sourceType": "Resmi ÖSYM",
+    "sourceUrl": "https://www.osym.gov.tr/2021yokdil2-sinavi-temel-soru-kitapciklarinin-yayimlanmasi-10",
+    "exam": "2021-YÖKDİL/2 (29 Ağustos 2021)",
+    "examCode": "2021-YÖKDİL/2",
+    "num": 6,
+    "category": "Kelime & Dilbilgisi",
+    "instruction": "1. - 20. sorularda, cümlede boş bırakılan yerlere uygun düşen sözcük veya ifadeyi bulunuz.",
+    "stem": "The term bacterial growth generally ---- growth of a population of bacteria rather than growth of an individual cell.",
+    "options": {
+      "A": "comes in",
+      "B": "refers to",
+      "C": "runs into",
+      "D": "splits up",
+      "E": "gets through"
+    },
+    "answer": "B",
+    "clue": "'The term bacterial growth generally ---- ...' (Bakteriyel büyüme terimi genellikle ... anlamına gelir / ... ifade eder): Bir terimi tanımlayan phrasal verb hangisi?",
+    "hint": "Bir terimin neyi ifade ettiğini / neye gönderme yaptığını anlatmak için <strong>refers to</strong> ('ifade eder, anlamına gelir') kullanılır.",
+    "optionReasons": {
+      "A": "'comes in' (içeri girmek, moda olmak, devreye girmek) terim tanımlamak için kullanılmaz.",
+      "B": "'refers to' (ifade etmek, kastetmek, gönderme yapmak) 'The term X refers to Y' şeklinde klasik akademik tanım kalıbıdır.",
+      "C": "'runs into' (tesadüfen karşılaşmak, sorunla karşılaşmak) tanım cümlesine uymaz.",
+      "D": "'splits up' (bölünmek, ayrılmak) 'The term ...' öznesiyle anlamsızdır.",
+      "E": "'gets through' (atlatmak, telefonla ulaşmak, bitirmek) terim açıklaması yapmaz."
     }
   },
   {
@@ -261,7 +779,8 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'provide' (sağlamak) bitkilerin aşırı soğuk sıcaklık ürettiği/sağladığı anlamını verir, mantıksızdır.",
       "D": "'cover' (örtmek, kaplamak) sıcaklık nesnesiyle anlamlı bir fiil-nesne eşdizimi oluşturmaz.",
       "E": "'achieve' (başarmak, ulaşmak) genellikle olumlu bir hedef için kullanılır; aşırı soğuk bir hedef değildir."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/SinavGrubu/Index/12"
   },
   {
     "id": "2017-FEN-Q2",
@@ -290,7 +809,8 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'protection' (koruma) krater oluşturan yıkıcı bir yüzey değişimiyle çelişir.",
       "D": "'orientation' (yönelim, konumlanma) göktaşlarıyla krater oluşturma olgusunu ifade etmez.",
       "E": "'explosion' (patlama) 'with meteoroids' yapısıyla doğal eşdizim kurmaz; kraterleri yaratan göktaşı çarpmasıdır."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/SinavGrubu/Index/12"
   },
   {
     "id": "2017-FEN-Q3",
@@ -319,7 +839,8 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'controversial' (tartışmalı) büyük bir felaketin ardından bir enerji kaynağının yoğun fikir ayrılıklarına konu olmasını tam karşılar.",
       "D": "'gainful' (kazançlı, kârlı) genellikle iş/meslek ('gainful employment') için kullanılır; kaza bağlamına uymaz.",
       "E": "'belligerent' (kavgacı, saldırgan) insan veya devlet tavrı için kullanılır, bir 'topic' (konu) için uygun değildir."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/SinavGrubu/Index/12"
   },
   {
     "id": "2017-FEN-Q5",
@@ -348,7 +869,8 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'severe' (şiddetli, ağır) hastalık veya hava koşulları için kullanılır, 'barrier' sıfatı olarak anlamlı değildir.",
       "D": "'decorative' (süsleyici, dekoratif) derinin kimyasal ve bakteriyel etkenlere karşı savunma görevini anlatmaz.",
       "E": "'protective' (koruyucu) 'protective barrier against...' şeklinde en doğal bilimsel eşdizimi oluşturur."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/SinavGrubu/Index/12"
   },
   {
     "id": "2018-FEN-Q1",
@@ -377,7 +899,8 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'essential' (hayati, vazgeçilmez) 'because it supports plants that supply food...' gerekçesini birebir karşılar.",
       "D": "'thick' (kalın) fiziksel bir özelliktir; toprağın yaşamsal değerini ifade etmez.",
       "E": "'missing' (eksik, kayıp) cümledeki olumlu destekleyici rolle tamamen uyumsuzdur."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/SinavGrubu/Index/12"
   },
   {
     "id": "2018-FEN-Q10",
@@ -406,12 +929,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'otherwise' (aksi takdirde) bir koşulun gerçekleşmemesi durumundaki sonucu bildirir, burada koşul yoktur.",
       "D": "'likewise' (benzer şekilde) paralel iki durumu bağlar; burada zıt yönlü iki yargı vardır.",
       "E": "'moreover' (dahası, ayrıca) aynı yönde ek bilgi verir; zorluğun üzerine çözüm eklerken zıtlık bağlacı gerekir."
-    }
+    },
+    "sourceUrl": "https://www.osym.gov.tr/SinavGrubu/Index/12"
   },
   {
     "id": "YDSCOM-KEL-1",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -435,12 +959,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'pinpoint' (kesin olarak belirlemek, tam yerini/nedenini saptamak) 'exact cause' ile en doğal akademik eşdizimdir.",
       "D": "'withdraw' (geri çekmek) bir araştırmadan veya fonlardan çekilmek için kullanılır, nedeni bulmak anlamında değildir.",
       "E": "'neglect' (ihmal etmek) 'were unable to neglect' (ihmal edemediler) gibi cümle bağlamına ters bir anlam çıkarır."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-KEL-2",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -464,12 +989,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'postpone' (ertelemek) bir toplantı/etkinlik ertelenir, bilimsel bir ilişki ertelenmez.",
       "D": "'clarify' (açıklığa kavuşturmak, netleştirmek) 'complex relationship' ve 'lecture' ile tam uyum sağlar.",
       "E": "'neglect' (ihmal etmek) 'failed to neglect' (ihmal etmeyi başaramadı) şeklinde çelişkili anlam doğurur."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-KEL-3",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -493,12 +1019,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'restore' (onarmak, eski haline getirmek) olumlu bir iyileştirme fiilidir, kuraklık bağlamına terstir.",
       "D": "'revive' (canlandırmak) kuraklığın tarım ekonomisini canlandıracağını söyler, mantıksızdır.",
       "E": "'strengthen' (güçlendirmek) olumlu bir fiildir ve 'severe drought' öznesiyle çelişir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-KEL-4",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -522,12 +1049,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'cultivated' (ekilmiş, yetiştirilmiş) tarımsal yetiştiricilik içindir; istilacı türlerin etkisini anlatmaz.",
       "D": "'multiplied' (çoğalmış) istilacı baskısı altında yerli türlerin arttığını ima eder, bağlamla çelişir.",
       "E": "'domesticated' (evcilleştirilmiş) insan eliyle evcilleştirmeyi anlatır, istilacı türlerle ilgisizdir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-KEL-5",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -551,12 +1079,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'declined' (azaldı) hem anlamca terstir hem de genellikle geçişsiz kullanılır.",
       "D": "'restricted' (kısıtladı) verimin artması değil sınırlanması anlamını verir, çelişkilidir.",
       "E": "'diminished' (azalttı) daha fazla üretim sonucuyla doğrudan zıttır."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-KEL-6",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -580,12 +1109,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'sustain' (sürdürmek) tutarsızlığa rağmen eski hipotezi aynen sürdürmek bilimsel mantığa aykırıdır.",
       "D": "'transmit' (iletmek, aktarmak) sinyal veya hastalık aktarımı içindir, hipotez güncelleme anlamı vermez.",
       "E": "'assemble' (bir araya getirmek, monte etmek) fiziksel parçalar için kullanılır, mevcut hipotezi düzeltmez."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-DIL-1",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -609,12 +1139,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'Not until ... did scientists begin' devrik Past Simple kuralına uyar; 'would later become' ise bu keşfin ilerleyen dönemde modern biyolojinin temeli olduğunu doğru aktarır.",
       "D": "'would' belirli bir geçmiş zaman ifadesiyle ('the late nineteenth century') ilk kez anlama eylemini vermez; ayrıca 'has become' geçmiş zaman akışıyla uyuşmaz.",
       "E": "'have scientists begin' hem 'have + V1' yapısal hatası taşır hem de kesin geçmiş zaman ifadesiyle Present Perfect kullanılamaz."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-DIL-2",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -638,12 +1169,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'Unless' (eğer ... -mezse / -medikçe) olumsuz koşulu kurar: Emisyonlar önemli ölçüde azaltılmazsa kıyı bölgeleri zarar görecektir.",
       "D": "'As long as' (-dığı sürece) olumlu koşuldur; azaltıldıkça zarar oluşacağı gibi ters bir anlam çıkarır.",
       "E": "'Whereas' (oysa, -iken) iki özne veya durumu kıyaslar, gelecek zamanlı koşul-sonuç kurmaz."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-DIL-3",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -667,12 +1199,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'had been taken' (Type 3 geçmiş) ile 'continues' hem zaman uyumsuzdur hem de 'temperatures' çoğul öznesiyle tekil fiil ('continues') uyuşmaz.",
       "D": "'was taken / would continue' Type 2 (gerçek dışı/düşük olasılık) kurar; 'argue' ve 'in the coming decades' ile gerçek uyarı bağlamında B çok daha doğrudur.",
       "E": "'is taken' (Present) ile 'continued' (Past Simple) arasında temel zaman uyumu bozulmuştur."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-DIL-4",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -696,12 +1229,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'Provided that' (-ması şartıyla) koşul bağlacıdır; burada koşul değil zıtlık vardır.",
       "D": "'As long as' (-dığı sürece) koşul bildirir, iki cümle arasındaki zıtlığı veremez.",
       "E": "'Unless' (-medikçe) olumsuz koşul bağlacıdır, geçmişteki çalışma değerlendirmesine uymaz."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-DIL-5",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -725,12 +1259,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'being known' gereksiz süreç bildirir; 'occurred' ise fiziksel yasayı yalnızca geçmişte olmuş bir olaya indirger.",
       "D": "'having known' etken ve geçmişe dönüktür; 'was occurring' de genel bilimsel tanıma uymaz.",
       "E": "'knowing' etken kısaltmadır (olgu bilen değil bilinendir); 'is occurring' de genel kural için uygun değildir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-DIL-6",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Kelime & Dilbilgisi (yokdilyds.com)",
     "examCode": "Fen · Kelime/Dilbilgisi",
@@ -754,12 +1289,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'that' hem virgülden sonra (non-defining relative clause) kullanılmaz hem de iyelik anlamı taşımaz.",
       "D": "'whose + isim (significance)' yapısı hem virgülden sonra hem cansız varlıklar için iyelik ('ki onların önemi') kurar.",
       "E": "'what' öncesinde isim almaz (noun clause zamiridir), 'The findings,' ardından relative clause kuramaz."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CT-1",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -783,12 +1319,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Ekosistemlerdeki çok sayıda iç içe geçmiş değişken nedeniyle tek bir birincil etkeni ayırmanın zorlaştığını mantıklı biçimde açıklar.",
       "D": "Tür popülasyonlarının tamamen sabit kaldığını söyler; oysa ana cümle belirli türlerdeki 'azalıştan (decline)' bahsetmektedir.",
       "E": "Bu konuda henüz hiç araştırma yapılmadığını söyler; 'researchers have found it increasingly difficult' ifadesiyle çelişir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CT-2",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -812,12 +1349,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Dalga-parçacık ikiliği klasik fizik çerçevesine doğrudan meydan okuyan temel kuantum bulgusudur.",
       "D": "Konum ve hızın aynı anda mutlak kesinlikle ölçülebileceğini söyler; bu Heisenberg belirsizlik ilkesine ve kuantuma terstir.",
       "E": "Enerji aktarımının her zaman sürekli (kesiksiz) olduğunu söyler; oysa kuantum mekaniği enerjinin paketçikler (kuanta) halinde aktarıldığını gösterir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CT-3",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -841,12 +1379,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Çok güçlü rüzgârda tasarım kapasitesinin çok üstünde elektrik ürettiklerini söyler; oysa ilk cümle sadece belirli aralıkta üretim yapıldığını belirtir.",
       "D": "'Rüzgâr ne kadar güçlüyse her zaman o kadar çok elektrik' diyerek üst hız sınırını inkâr eder.",
       "E": "'however' zıtlık bağlacıyla ilk cümleyle neredeyse aynı bilgiyi tekrar eder; zıtlık oluşmaz."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CT-4",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -870,12 +1409,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Tüm fizikçilerin alternatifleri olanaksız bulduğunu söyleyerek zıtlık değil pekiştirme yapar.",
       "D": "Evrenin yaşının mutlak kesinlikle belirlendiğini söyler; olumlu bir başarıdır, 'While' zıtlığına uymaz.",
       "E": "Yaygın kabul görmesine rağmen evrenin ilk anlarına dair yanıtlanmamış soruların sürdüğünü belirterek kusursuz ve bilimsel bir zıtlık kurar."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CEV-1",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -899,12 +1439,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'yalnızca ısıyı değil aynı zamanda besin maddelerini de' yerine 'instead of heat' (ısı yerine) diyerek anlamı bozmuştur.",
       "D": "'nutrients but not heat' (ısıyı değil besin maddelerini) diyerek ısının taşınmasını inkâr etmiştir.",
       "E": "'doğrudan' yerine 'indirectly' (dolaylı olarak) yazarak zıt anlam vermiştir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CEV-2",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -928,12 +1469,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'can be degraded' olasılık kipini 'bozulmaktadır' diye kesin şimdiki zamana çevirmiş, ayrıca 'accuracy' yerine 'hassasiyet' demiştir.",
       "D": "'Although' yan cümlesini 'ancak' ile bölüp 'remarkably' zarfını 'oldukça'ya zayıflatmış; ayrıca 'interference' yerine 'sinyal bozulmaları' demiştir.",
       "E": "'reliable' yerine 'emniyetli' (safe) ve 'accuracy' yerine 'isabet' kullanarak teknik terim doğruluğunu bozmuştur."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CEV-3",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -957,12 +1499,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'unsuitable' (uygunsuz) ve 'loses its strength' (dayanımını kaybeder) ifadeleriyle kaynak cümlenin tam zıttını söylemiştir.",
       "D": "'yüksek sıcaklıklarda bile' yerine 'only at low temperatures' (yalnızca düşük sıcaklıklarda) diyerek anlamı bozmuştur.",
       "E": "Neden-sonuç yönünü, 'is suitable for use' ana yüklemini ve 'even at high temperatures' ('yüksek sıcaklıklarda bile') vurgusunu birebir korur."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CEV-4",
     "sourceId": "fen-bank-core",
-    "sourceLabel": "Fen · Kelime, Dilbilgisi & Çeviri",
+    "sourceLabel": "YÖKDİL Fen · Kelime, Dilbilgisi & Çeviri",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cümle & Çeviri (yokdilyds.com)",
     "examCode": "Fen · Cümle/Çeviri",
@@ -986,12 +1529,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'continue to decline' (azalmaya devam ettikçe) yerine 'arttıkça' diyerek tam zıt anlam vermiştir.",
       "D": "'are being forced' şimdiki zamanını 'geçmişte ... zorunda kalmıştı' diye geçmiş zamana çevirmiştir.",
       "E": "Zaman, kip, bağlaç ve teknik terimlerin tamamını kaynak cümleyle birebir eşleştirir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/fen"
   },
   {
     "id": "YDSCOM-CLOZE-1",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cloze & Okuma (yokdilyds.com)",
     "examCode": "Fen · Cloze/Okuma",
@@ -1017,12 +1561,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'although' (-mesine rağmen) soğutulma ile süperiletkenlik arasında zıtlık varmış gibi yanlış ilişki kurar.",
       "D": "'whereas' (oysa) iki farklı durumu karşılaştırır; burada koşul-zaman bağı vardır.",
       "E": "'as if' (sanki ... gibi) benzetme/varsayım bağlacıdır, bilimsel eşik koşuluna uymaz."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-CLOZE-2",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cloze & Okuma (yokdilyds.com)",
     "examCode": "Fen · Cloze/Okuma",
@@ -1048,12 +1593,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'expel' (dışarı atmak, dışlamak) 'from their interior' edatıyla tam uyuşur ve mıknatısın havada asılı kalmasını açıklar.",
       "D": "'measure' (ölçmek) bir malzemenin manyetik alanı ölçtüğü gibi anlamsız bir ifade oluşturur.",
       "E": "'store' (depolamak) manyetik alanı içeride tutmak anlamına gelir, 'from their interior' ile çelişir."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-CLOZE-3",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Cloze & Okuma (yokdilyds.com)",
     "examCode": "Fen · Cloze/Okuma",
@@ -1079,12 +1625,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'can' ('yalnızca aşırı düşük sıcaklıklarda çalışabilir') bilimsel yeterlilik ve çalışma sınırını tam karşılar.",
       "D": "'need' olumlu cümlede 'to' olmadan ('need to operate') yalın fiille bu biçimde kullanılmaz ve anlamca uymaz.",
       "E": "'ought' mutlaka 'to' edatı ('ought to') ister; yalın 'operate' önünde dilbilgisel olarak yanlıştır."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-PT-1",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Paragraf & Anlam Bozan (yokdilyds.com)",
     "examCode": "Fen · Paragraf/Okuma",
@@ -1108,12 +1655,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Doğru bir bilgi olsa da kuyruğun yönü hakkındaki yarım kalan düşünceyi sonuçlandırmaz; yeni bir alt konuya (parçalanma) geçer.",
       "D": "Çekirdeğin karanlık olmasından bahsederek kuyruğun yönü odağından sapar.",
       "E": "Kuyrukluyıldızların yalnızca Güneş'ten uzaktayken görülebildiğini söyler; oysa parça Güneş'e yaklaşınca parlayan bulut oluşturduklarını anlatır."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-PT-2",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Paragraf & Anlam Bozan (yokdilyds.com)",
     "examCode": "Fen · Paragraf/Okuma",
@@ -1137,12 +1685,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "'Over time, however' ile soruna geçiş yapar ve parçacık, mineral ve mikroorganizmaların membran yüzeyinde birikmesini anlatarak 'These deposits' ifadesini tam karşılar.",
       "D": "Üretilen içme suyunun minerallerle zenginleştirilmesinden söz eder; membran tıkanması ('fouling') ile ilgisizdir.",
       "E": "Önceki cümleye akıcı görünse de yalnızca suyun az tuz içerdiğini söyler; 'These deposits' ifadesinin göstereceği hiçbir birikinti içermez."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-AB-1",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Paragraf & Anlam Bozan (yokdilyds.com)",
     "examCode": "Fen · Paragraf/Okuma",
@@ -1166,12 +1715,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "(III) 'for example' ile (I)'de belirtilen büyük yapılardaki ısıl genleşmeye köprü örneğini verir.",
       "D": "(IV) 'this change in length' ifadesiyle doğrudan (III)'teki köprü uzamasına bağlanır.",
       "E": "(V) 'For this reason' ile (IV)'teki hasar riskine karşı genleşme derzi çözümünü anlatarak parçayı tamamlar."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-AB-2",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Paragraf & Anlam Bozan (yokdilyds.com)",
     "examCode": "Fen · Paragraf/Okuma",
@@ -1195,12 +1745,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "(III) 'these nutrient-rich waters' ile besince zengin suların kıyı balıkçılığı için önemini anlatır.",
       "D": "(IV) küresel ısınma yüzünden kutup buzullarının erimesine atlayarak besin taşınımı konusundan tamamen kopar.",
       "E": "(V) 'Without such nutrient transport' ile parçanın ana konusunu özetleyerek akışı sonuçlandırır."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-OKU-1",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Okuma Parçası (yokdilyds.com)",
     "examCode": "Fen · Okuma Parçası",
@@ -1225,12 +1776,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Çizikler çatlak başlangıç noktalarından yalnızca bir örnektir; parçanın genel ana fikrini kapsayacak kadar geniş değildir.",
       "D": "Parçanın hem yorulma mekanizmasını ('repeated modest loads gradually weaken') hem de mühendislik önlemlerini ('how engineers manage this risk') eksiksiz kapsar.",
       "E": "Son cümleyle doğrudan çelişir: Parça amacın 'her çatlağı önlemek değil, tehlikeli olmadan bulup değiştirmek' olduğunu açıkça söyler."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-OKU-2",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Okuma Parçası (yokdilyds.com)",
     "examCode": "Fen · Okuma Parçası",
@@ -1255,12 +1807,13 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Ultrasonun ulaşamadığı yerler ifadesi parçayla çelişir; parça ultrasonun yüzey altındaki gizli çatlakları ortaya çıkarabildiğini söyler.",
       "D": "Tasarım yükünü aşan tek bir kuvvetten değil, tekrarlanan orta düzeydeki yüklerden kaynaklandığı açıkça belirtilmiştir.",
       "E": "Parçada görünür bir belirti olmadan çatlağın büyüdüğü ('no visible sign') söylenir; görünür eğilme koşulu yanlıştır."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   },
   {
     "id": "YDSCOM-OKU-3",
     "sourceId": "fen-bank-reading",
-    "sourceLabel": "Fen · Cloze, Paragraf & Okuma",
+    "sourceLabel": "YÖKDİL Fen · Cloze, Paragraf & Okuma",
     "sourceType": "Örnek Banka",
     "exam": "YÖKDİL Fen · Okuma Parçası (yokdilyds.com)",
     "examCode": "Fen · Okuma Parçası",
@@ -1285,7 +1838,8 @@ window.Yokdil.BUILTIN_QUESTIONS = [
       "C": "Ultrason çatlakların oluşmasını engellemez ('stop from forming'), yalnızca zaten oluşmuş gizli çatlakları tespit eder.",
       "D": "İlk cümleyle çelişir: Ağır yük için tasarlanan bir parça bile çok daha küçük tekrarlı yükler altında yorulup kırılabilir.",
       "E": "'the crack grows a little longer, while the part continues to perform its function normally ... no visible sign' cümlelerinden doğrudan çıkarılır."
-    }
+    },
+    "sourceUrl": "https://yokdilyds.com/sorular/yokdil/okuma/fen"
   }
 ];
 /* __YOKDIL_DATA_END__ */

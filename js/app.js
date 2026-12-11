@@ -98,6 +98,17 @@ window.Yokdil = window.Yokdil || {};
 
   // Unified Event Delegation on #appRoot
   root.addEventListener("click", (e) => {
+    // Allow external official source links to open cleanly without triggering parent buttons
+    if (e.target.closest('a[data-external-link]')) {
+      return;
+    }
+
+    const openSrcBtn = e.target.closest("[data-open-source]");
+    if (openSrcBtn) {
+      Store.openSource(openSrcBtn.getAttribute("data-open-source"));
+      return;
+    }
+
     const elimBtn = e.target.closest("[data-elim-qid]");
     if (elimBtn) {
       e.stopPropagation();
@@ -205,7 +216,9 @@ window.Yokdil = window.Yokdil || {};
 
     const mbTabBtn = e.target.closest("[data-mb-tab]");
     if (mbTabBtn) {
-      Store.state.mobileTab = mbTabBtn.getAttribute("data-mb-tab");
+      const t = mbTabBtn.getAttribute("data-mb-tab");
+      Store.state.mobileTab = t;
+      Store.state.page = t === "home" ? "home" : "solve";
       Store.playTone("click");
       Store.notify();
       return;
@@ -224,7 +237,15 @@ window.Yokdil = window.Yokdil || {};
     const actBtn = e.target.closest("[data-action]");
     if (actBtn) {
       const act = actBtn.getAttribute("data-action");
-      if (act === "open-archive") openArchive(true);
+      if (act === "go-home") Store.goHome();
+      else if (act === "start-study") {
+        Store.state.page = "solve";
+        Store.state.mobileTab = "solve";
+        Store.state.viewSummary = false;
+        Store.playTone("click");
+        Store.notify();
+      }
+      else if (act === "open-archive") openArchive(true);
       else if (act === "toggle-theme") {
         Store.state.theme = Store.state.theme === "paper" ? "ink" : "paper";
         Store.save(); Store.playTone("click"); Store.notify();
@@ -304,7 +325,7 @@ window.Yokdil = window.Yokdil || {};
       if (e.key === "Escape") openArchive(false);
       return;
     }
-    if (Store.state.viewSummary) return;
+    if (Store.state.page === "home" || Store.state.viewSummary) return;
     const list = Store.getFilteredQuestions();
     const q = list[Store.state.currentIndex];
     if (!q) return;

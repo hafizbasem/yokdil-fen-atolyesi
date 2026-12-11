@@ -14,6 +14,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: transform 140ms var(--ease-spring), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -21,12 +23,77 @@
 .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
 .btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.42; pointer-events: none; }
-.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn.primary:hover { opacity: 0.92; }
+.btn.rose {
+  background: var(--rose-soft);
+  color: var(--rose);
+  border-color: var(--rose-border);
+}
+.btn.rose:hover { background: color-mix(in srgb, var(--rose) 16%, transparent); }
 .btn.accent {
   background: var(--accent-soft);
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* Clickable Source Attribution Link (Name + URL) */
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--rose);
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--rose-soft);
+  border: 1px solid var(--rose-border);
+  transition: opacity 150ms ease, transform 140ms ease;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-link:hover { opacity: 0.82; transform: translateY(-1px); }
+
+/* Delicate Editorial Botanical Corner Flourish */
+.botanical-flourish {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 82px;
+  height: 82px;
+  pointer-events: none;
+  opacity: 0.24;
+  color: var(--rose);
+}
+
+/* Source Progress Micro Bar */
+.src-prog-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+  width: 100%;
+}
+.src-prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--rose), var(--accent));
+  transition: width 450ms var(--ease-out);
+}
+
+/* Dedication Footnote */
+.dedication-note {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
 }
 .btn.clue-btn {
   color: var(--peek);
