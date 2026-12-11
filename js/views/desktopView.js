@@ -29,7 +29,7 @@ window.Yokdil.DesktopView = (function () {
             <button type="button" class="btn sm" data-dt-page="vocab">Kelimeler (${state.vocabDeck.length})</button>
             <button type="button" class="btn sm" data-dt-page="guide">📖 Cep Rehberi</button>
             <button type="button" class="btn sm rose" data-open-sheet="sync">📲 QR Aktarım</button>
-            <button type="button" class="btn sm" data-open-sheet="pdf">+ ÖSYM PDF</button>
+            <button type="button" class="btn sm" data-open-sheet="pdf">Çıkmış Sorular</button>
             ${P.themeFontControlsHtml(state)}
             ${P.deviceSwitcherHtml(state)}
           </div>
@@ -230,7 +230,7 @@ window.Yokdil.DesktopView = (function () {
             <button type="button" class="btn sm" data-dt-page="vocab">Kelime Defterim (${state.vocabDeck.length})</button>
             <button type="button" class="btn sm" data-dt-page="guide">📖 YÖKDİL Cep Rehberi</button>
             <button type="button" class="btn sm rose" data-open-sheet="sync">📲 QR Aktarım</button>
-            <button type="button" class="btn sm" data-open-sheet="pdf">+ ÖSYM PDF Ekle</button>
+            <button type="button" class="btn sm" data-open-sheet="pdf">Resmi Çıkmış Sorular</button>
           </div>
         </aside>
 

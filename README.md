@@ -14,5 +14,8 @@ Ahsen için özel olarak tasarlanmış, **Android Telefon & Android Tablet önce
 - **3 Dingin Tema & Yazı Ölçeği:** `Gül & Fildişi`, `Lavanta Sis`, `Gece Lavanta` + `A− / A / A+`.
 
 ## Basem İçin 10 Saniyede Güncelleme & Yayınlama
-1. Yeni ÖSYM PDF'lerini bu klasöre bırak veya `js/data/ahsen-config.js` içindeki günün notunu düzenle (alternatif olarak canlı sitede `?studio=1` açabilirsin).
+1. Yeni ÖSYM PDF'lerini bu klasöre bırak veya `js/data/ahsen-config.js` içindeki günün notunu düzenle (veya yönetim panelini kullan: `admin.html`).
 2. **`GUNCELLE_YAYINLA.bat`** dosyasına çift tıkla — yeni PDF'ler otomatik taranır, sürüm numarası yükselir ve GitHub Pages canlı yayını güncellenir.
+
+## Yönetim Paneli (sadece Basem)
+`admin.html` (Ahsen'in uygulamasında bağlantısı yoktur, PIN ile açılır): genel bakış, Ahsen'in ilerlemesi (aktarım linkinden), tüm soruların içeriği, kalite kontrol, günün notu / yeni soru / PDF taslağı hazırlama ve yayın kontrolü.

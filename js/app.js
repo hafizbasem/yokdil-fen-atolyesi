@@ -183,22 +183,10 @@
         };
       });
     } else if (kind === "pdf") {
-      sheetTitle.textContent = "Resmi ÖSYM PDF Ekle & Arşiv";
+      sheetTitle.textContent = "Resmi ÖSYM Çıkmış Sorular";
       const fullArch = window.Yokdil.OSYM_FULL_ARCHIVE || [];
       const sampArch = window.Yokdil.OSYM_SAMPLE_ARCHIVE || [];
       sheetBody.innerHTML = `
-        <label class="dropzone" id="pdfDropzone">
-          <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">📄 ÖSYM YÖKDİL Fen PDF veya JSON Yükle</div>
-          <div style="font-size:0.77rem; color:var(--ink-muted);">Telefon veya bilgisayardan indirdiğin resmi ÖSYM PDF'sini seç; sorular ve cevap anahtarı otomatik ayrıştırılır.</div>
-          <input type="file" id="pdfFileInput" accept=".pdf,.json" multiple style="display:none;" />
-        </label>
-        <div id="pdfImportStatus" style="font-size:0.8rem; color:var(--accent); font-weight:600; display:none;"></div>
-        ${Store.state.importedQuestions.length ? `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="tag osym">${Store.state.importedQuestions.length} içe aktarılmış soru</span>
-            <button type="button" class="btn sm danger" data-action="clear-imported">İçe Aktarılanları Sil</button>
-          </div>
-        ` : ""}
         <div>
           <div style="font-family:var(--font-mono); font-size:0.69rem; text-transform:uppercase; color:var(--ok); font-weight:700; margin-bottom:6px;">Tam 80 Soruluk Resmi ÖSYM Kitapçıkları (400 Soru)</div>
           <div class="archive-list">
@@ -223,37 +211,6 @@
               </div>
             `).join("")}
           </div>
-        </div>
-      `;
-    } else if (kind === "studio") {
-      sheetTitle.textContent = "Basem'in İçerik Stüdyosu";
-      const cfg = window.Yokdil.AHSEN_CONFIG || {};
-      sheetBody.innerHTML = `
-        <div style="font-size:0.81rem; color:var(--ink-soft);">
-          Günün notunu veya yeni bir soruyu hızlıca hazırlayıp anında önizleyebilir, güncellenmiş dosyayı tek tıkla indirebilirsin.
-        </div>
-        <div class="panel-box" style="display:flex; flex-direction:column; gap:8px;">
-          <strong style="font-size:0.85rem;">Günün Notunu Güncelle</strong>
-          <input type="text" id="stNoteTitle" class="search-input" value="${Parts.esc(cfg.personalNoteTitle || "")}" placeholder="Not başlığı" />
-          <textarea id="stNoteBody" class="search-input" rows="3" placeholder="Ahsen'e bugünkü notun...">${Parts.esc(cfg.personalNote || "")}</textarea>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn sm primary" id="btnStudioApplyNote">Canlı Önizle</button>
-            <button type="button" class="btn sm rose" id="btnStudioDownloadCfg">⬇ ahsen-config.js İndir</button>
-          </div>
-        </div>
-        <div class="panel-box" style="display:flex; flex-direction:column; gap:8px;">
-          <strong style="font-size:0.85rem;">Hızlı Tek Soru Ekle (Test &amp; JSON Kopyala)</strong>
-          <input type="text" id="stQStem" class="search-input" placeholder="Soru kökü (boşluk için ---- kullan)..." />
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <input type="text" id="stOptA" class="search-input" placeholder="A) şıkkı" />
-            <input type="text" id="stOptB" class="search-input" placeholder="B) şıkkı" />
-            <input type="text" id="stOptC" class="search-input" placeholder="C) şıkkı" />
-            <input type="text" id="stOptD" class="search-input" placeholder="D) şıkkı" />
-            <input type="text" id="stOptE" class="search-input" placeholder="E) şıkkı" />
-            <select id="stQAns" class="search-input"><option value="A">Doğru: A</option><option value="B">Doğru: B</option><option value="C">Doğru: C</option><option value="D">Doğru: D</option><option value="E">Doğru: E</option></select>
-          </div>
-          <input type="text" id="stQHint" class="search-input" placeholder="Türkçe kısa açıklama..." />
-          <button type="button" class="btn sm primary" id="btnStudioAddQ">+ Soruyu Ekle &amp; Kopyala</button>
         </div>
       `;
     }
@@ -593,58 +550,6 @@
       showToast("JSON yedeği indirildi");
       return;
     }
-    if (target.id === "btnStudioApplyNote") {
-      const t = document.getElementById("stNoteTitle")?.value || "";
-      const b = document.getElementById("stNoteBody")?.value || "";
-      window.Yokdil.AHSEN_CONFIG.personalNoteTitle = t;
-      window.Yokdil.AHSEN_CONFIG.personalNote = b;
-      window.Yokdil.AHSEN_CONFIG.noteVersion = "live-" + Date.now();
-      Store.notify();
-      showToast("Not canlı önizlemede güncellendi!");
-      return;
-    }
-    if (target.id === "btnStudioDownloadCfg") {
-      const cfg = window.Yokdil.AHSEN_CONFIG;
-      const t = document.getElementById("stNoteTitle")?.value;
-      const b = document.getElementById("stNoteBody")?.value;
-      if (t !== undefined) cfg.personalNoteTitle = t;
-      if (b !== undefined) cfg.personalNote = b;
-      cfg.noteVersion = new Date().toISOString().slice(0, 10) + "-" + Math.floor(Math.random() * 90 + 10);
-      const src = `window.Yokdil = window.Yokdil || {};\nwindow.Yokdil.AHSEN_CONFIG = ${JSON.stringify(cfg, null, 2)};\nwindow.Yokdil.OSYM_FULL_ARCHIVE = ${JSON.stringify(window.Yokdil.OSYM_FULL_ARCHIVE, null, 2)};\nwindow.Yokdil.OSYM_SAMPLE_ARCHIVE = ${JSON.stringify(window.Yokdil.OSYM_SAMPLE_ARCHIVE, null, 2)};\n`;
-      const blob = new Blob([src], { type: "application/javascript" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "ahsen-config.js";
-      a.click();
-      showToast("ahsen-config.js indirildi! js/data/ klasörüne koyup GUNCELLE_YAYINLA.bat çalıştır.");
-      return;
-    }
-    if (target.id === "btnStudioAddQ") {
-      const stem = document.getElementById("stQStem")?.value.trim();
-      const opts = {
-        A: document.getElementById("stOptA")?.value.trim(),
-        B: document.getElementById("stOptB")?.value.trim(),
-        C: document.getElementById("stOptC")?.value.trim(),
-        D: document.getElementById("stOptD")?.value.trim(),
-        E: document.getElementById("stOptE")?.value.trim()
-      };
-      const ans = document.getElementById("stQAns")?.value || "A";
-      const hint = document.getElementById("stQHint")?.value.trim() || `Doğru cevap ${ans}.`;
-      if (!stem || !opts.A || !opts.B) { showToast("Soru kökü ve en az A, B şıkları gerekli"); return; }
-      const newQ = {
-        id: "studio-" + Date.now(),
-        sourceId: "osym-2026-1",
-        num: Store.getAllQuestions().length + 1,
-        category: "Kelime & Dilbilgisi",
-        stem, options: opts, answer: ans, hint
-      };
-      Store.addImportedQuestions([newQ]);
-      try { navigator.clipboard.writeText(JSON.stringify(newQ, null, 2)); } catch (err) {}
-      showToast("Soru eklendi ve JSON panoya kopyalandı!");
-      closeSheet();
-      return;
-    }
-
     // 18) General Actions
     const actEl = target.closest("[data-action]");
     if (!actEl) return;
@@ -945,7 +850,4 @@
   renderApp();
   checkIncomingSync();
 
-  if (new URLSearchParams(window.location.search).get("studio") === "1") {
-    setTimeout(() => openSheet("studio"), 160);
-  }
 })();

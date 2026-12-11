@@ -66,7 +66,7 @@ window.Yokdil.TabletView = (function () {
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
           <h2 style="font-family:var(--font-serif); font-size:1.55rem; margin:0; font-weight:400;">Kaynak Kütüphanesi</h2>
-          <button type="button" class="btn sm" data-open-sheet="pdf">+ Resmi ÖSYM PDF</button>
+          <button type="button" class="btn sm" data-open-sheet="pdf">Resmi Çıkmış Sorular</button>
         </div>
 
         <div class="tb-source-grid">
@@ -252,7 +252,7 @@ window.Yokdil.TabletView = (function () {
           `).join("")}
           <div class="tb-rail-foot">
             <button type="button" class="btn icon-only sm" data-open-sheet="sync" title="Telefon ↔ Tablet QR Aktarım">📲</button>
-            <button type="button" class="btn icon-only sm" data-open-sheet="pdf" title="ÖSYM PDF Ekle">+</button>
+            <button type="button" class="btn icon-only sm" data-open-sheet="pdf" title="Resmi Çıkmış Sorular">▤</button>
           </div>
         </aside>
 

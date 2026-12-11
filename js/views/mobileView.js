@@ -84,7 +84,7 @@ window.Yokdil.MobileView = (function () {
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
         <strong style="font-family:var(--font-mono); font-size:0.71rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted);">Kaynak Kütüphanesi (${sources.length})</strong>
-        <button type="button" class="btn sm" data-open-sheet="pdf">+ ÖSYM PDF</button>
+        <button type="button" class="btn sm" data-open-sheet="pdf">Çıkmış Sorular</button>
       </div>
 
       ${sources.map(src => `
@@ -245,7 +245,7 @@ window.Yokdil.MobileView = (function () {
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="btn rose" data-open-sheet="sync">📲 QR Aktarım</button>
           <button type="button" class="btn" data-open-sheet="guide">📖 Cep Rehberi</button>
-          <button type="button" class="btn" data-open-sheet="pdf">+ ÖSYM PDF</button>
+          <button type="button" class="btn" data-open-sheet="pdf">Çıkmış Sorular</button>
           <button type="button" class="btn" data-action="start-mini-exam">⏱ Mini Deneme</button>
         </div>
       </section>
