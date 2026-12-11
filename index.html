@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="paper" data-device="desktop">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="2026-YÖKDİL/1 İngilizce Fen Bilimleri çıkmış sorular ve etkileşimli ders çalışma atölyesi — Bilgisayar, Tablet ve Mobil için 3 bağımsız arayüz." />
+  <title>YÖKDİL Fen Bilimleri — Kâğıt &amp; Mürekkep Çalışma Atölyesi</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Modular Styles: Shared Tokens + 3 Completely Independent Device Layouts -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/shared.css" />
+  <link rel="stylesheet" href="css/desktop.css" />
+  <link rel="stylesheet" href="css/tablet.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+  <div id="appRoot"></div>
+
+  <!-- Global ÖSYM PDF Archive & Importer Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="archiveDrawer" aria-label="Resmi ÖSYM PDF Arşivi ve İçe Aktarıcı">
+    <div class="drawer-head">
+      <h2>ÖSYM PDF Arşivi &amp; İçe Aktar</h2>
+      <button class="btn icon-only" id="closeArchiveBtn" aria-label="Kapat">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="dropzone" id="pdfDropzone">
+        <input type="file" id="pdfFileInput" accept=".pdf,.json" multiple hidden />
+        <h3>ÖSYM YÖKDİL PDF Dosyası Sürükle veya Seç</h3>
+        <p>İndirdiğiniz <strong>80 soruluk</strong> veya <strong>%10 örnek</strong> ÖSYM YÖKDİL PDF'lerini buraya bırakın; sorular, şıklar ve cevap anahtarı otomatik ayrıştırılıp çalışma listenize eklenir.<br /><span style="opacity:0.8">Çevrimdışı toplu ekleme için <code>PDF_EKLE.bat</code> dosyasını da kullanabilirsiniz.</span></p>
+      </div>
+      <div class="import-log" id="importLog"></div>
+
+      <div>
+        <div class="archive-section-title">Tam Kitapçıklar — 80 Soru (2019–2021 · 400 Resmi Soru)</div>
+        <div class="archive-list" id="fullArchiveList"></div>
+      </div>
+
+      <div>
+        <div class="archive-section-title">Güncel ÖSYM %10 Kitapçıkları (2022–2026)</div>
+        <div class="archive-list" id="sampleArchiveList"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border); gap:8px; flex-wrap:wrap;">
+        <span style="font-size:0.78rem; color:var(--ink-muted);" id="importedCountLabel">Henüz ekstra PDF eklenmedi.</span>
+        <button class="btn danger sm" id="clearImportedBtn" style="display:none;">Eklenen PDF'leri Temizle</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modular Data, Core Engine & 3 Independent Device Views -->
+  <script defer src="js/data/questions.js"></script>
+  <script defer src="js/data/pdf-importer.js"></script>
+  <script defer src="js/core/store.js"></script>
+  <script defer src="js/core/render-parts.js"></script>
+  <script defer src="js/views/desktopView.js"></script>
+  <script defer src="js/views/tabletView.js"></script>
+  <script defer src="js/views/mobileView.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

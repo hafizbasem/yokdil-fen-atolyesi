@@ -1,0 +1,118 @@
+/* Shared Archival Cotton-Paper & Gece Mürekkebi Design Tokens */
+:root {
+  --bg: #F5F1E8;
+  --bg-grid: rgba(24, 22, 19, 0.042);
+  --surface: #FFFDF8;
+  --surface-2: #EFEAE0;
+  --surface-hover: #FAF6ED;
+  --ink: #171614;
+  --ink-soft: #4A463F;
+  --ink-muted: #7C756A;
+  --border: #DDD5C6;
+  --border-strong: #C5BAA6;
+  --accent: #1B4D89;
+  --accent-soft: rgba(27, 77, 137, 0.10);
+  --ok: #14744F;
+  --ok-bg: rgba(20, 116, 79, 0.095);
+  --ok-border: rgba(20, 116, 79, 0.42);
+  --err: #BF3B2C;
+  --err-bg: rgba(191, 59, 44, 0.088);
+  --err-border: rgba(191, 59, 44, 0.42);
+  --peek: #B97312;
+  --peek-bg: rgba(185, 115, 18, 0.10);
+  --shadow-card: 0 1px 0 rgba(23, 22, 20, 0.06), 0 14px 32px -18px rgba(23, 22, 20, 0.14);
+  --shadow-float: 0 14px 36px -12px rgba(23, 22, 20, 0.24);
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme="ink"] {
+  --bg: #141311;
+  --bg-grid: rgba(242, 236, 223, 0.036);
+  --surface: #1C1B18;
+  --surface-2: #25231F;
+  --surface-hover: #23211D;
+  --ink: #EFEAE0;
+  --ink-soft: #C5BEB0;
+  --ink-muted: #8C8578;
+  --border: #312E28;
+  --border-strong: #474239;
+  --accent: #6BA3E8;
+  --accent-soft: rgba(107, 163, 232, 0.14);
+  --ok: #3CC38C;
+  --ok-bg: rgba(60, 195, 140, 0.12);
+  --ok-border: rgba(60, 195, 140, 0.46);
+  --err: #EE6C5C;
+  --err-bg: rgba(238, 108, 92, 0.12);
+  --err-border: rgba(238, 108, 92, 0.48);
+  --peek: #E8A642;
+  --peek-bg: rgba(232, 166, 66, 0.14);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-image:
+    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+@keyframes sheetEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes stampPop {
+  0% { opacity: 0; transform: scale(1.16) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes gapSnap {
+  0% { opacity: 0; transform: translateY(-5px) scale(0.95); }
+  65% { opacity: 1; transform: translateY(1px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes oddStrike {
+  0% { background: transparent; opacity: 1; }
+  40% { background: color-mix(in srgb, var(--err) 22%, transparent); opacity: 1; }
+  100% { background: var(--err-bg); opacity: 0.78; }
+}
+@keyframes drawStroke { to { stroke-dashoffset: 0; } }
+@keyframes rippleOut { to { transform: scale(4); opacity: 0; } }
+@keyframes unfurl {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  88% { transform: translateX(2px); }
+}
