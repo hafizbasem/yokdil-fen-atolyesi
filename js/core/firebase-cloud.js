@@ -225,10 +225,18 @@ async function flushStudentState(online = true) {
   try {
     const payload = serializeStudyState(boundStore, online);
     lastLocalPushMs = Date.now();
-    await setDoc(doc(db, "ahsen_study", "main"), payload, { merge: true });
+    // Full document write (NOT merge:true) so deleted bookmarks/notes/retries never return as zombies!
+    await setDoc(doc(db, "ahsen_study", "main"), payload);
   } catch (e) {
     // Offline writes queue automatically in Firestore persistentLocalCache
   }
+}
+
+let presenceTimer = null;
+function pingPresence() {
+  if (!boundStore || !studentReady || !cloudHydrated || applyingRemote) return;
+  clearTimeout(presenceTimer);
+  presenceTimer = setTimeout(() => flushStudentState(true), 420);
 }
 
 function schedulePush(immediate = false) {
@@ -261,20 +269,35 @@ async function logEvent(ev) {
 async function startStudentSync(store, callbacks = {}) {
   boundStore = store;
 
-  // 1) Public real-time listeners (config, custom questions, overrides)
+  // 1) Public real-time listeners (config, custom glossary, custom questions, overrides)
   let firstConfig = true;
   onSnapshot(doc(db, "app_meta", "config"), (snap) => {
     if (!snap.exists()) { firstConfig = false; return; }
     const data = snap.data();
     const cfg = window.Yokdil.AHSEN_CONFIG || {};
     const prevNote = cfg.personalNote;
-    const fields = ["personalNoteTitle", "personalNote", "noteVersion", "welcomeSubtitle", "whatsNewVersion", "whatsNewText", "dailyGoal", "targetScore"];
-    fields.forEach(k => { if (data[k] !== undefined && data[k] !== null) cfg[k] = data[k]; });
+    const prevMissionId = cfg.customMission && cfg.customMission.id;
+    const fields = ["personalNoteTitle", "personalNote", "noteVersion", "welcomeSubtitle", "whatsNewVersion", "whatsNewText", "dailyGoal", "targetScore", "hiddenSources", "customMission"];
+    fields.forEach(k => { if (data[k] !== undefined) cfg[k] = data[k]; });
     store.notify();
-    if (!firstConfig && data.personalNote && data.personalNote !== prevNote && callbacks.onLiveNote) {
+    if (!firstConfig && data.customMission && data.customMission.active && data.customMission.id && data.customMission.id !== prevMissionId && callbacks.onLiveMission) {
+      callbacks.onLiveMission(data.customMission.title || "Basem sana yeni bir görev gönderdi ✨");
+    } else if (!firstConfig && data.personalNote && data.personalNote !== prevNote && callbacks.onLiveNote) {
       callbacks.onLiveNote(data.personalNoteTitle || "Basem'den Yeni Not");
     }
     firstConfig = false;
+  }, () => {});
+
+  onSnapshot(doc(db, "app_meta", "glossary"), (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if (data && data.customGlossary && typeof data.customGlossary === "object") {
+      window.Yokdil.GLOSSARY = window.Yokdil.GLOSSARY || {};
+      Object.entries(data.customGlossary).forEach(([word, val]) => {
+        if (word && Array.isArray(val) && val[0]) window.Yokdil.GLOSSARY[word.toLowerCase()] = val;
+      });
+      store.notify();
+    }
   }, () => {});
 
   onSnapshot(collection(db, "custom_questions"), (snap) => {
@@ -427,6 +450,10 @@ const Admin = {
       handlers.onConfig && handlers.onConfig(snap.exists() ? snap.data() : null);
     }, (err) => handlers.onError && handlers.onError("config", err)));
 
+    unsubs.push(onSnapshot(doc(db, "app_meta", "glossary"), (snap) => {
+      handlers.onGlossary && handlers.onGlossary(snap.exists() ? (snap.data().customGlossary || {}) : {});
+    }, (err) => handlers.onError && handlers.onError("glossary", err)));
+
     unsubs.push(onSnapshot(collection(db, "custom_questions"), (snap) => {
       const items = [];
       snap.forEach(d => items.push({ ...d.data(), id: d.data().id || d.id, _docId: d.id }));
@@ -458,8 +485,69 @@ const Admin = {
       updatedBy: "Basem",
       updatedAt: serverTimestamp()
     };
+    if (Array.isArray(cfg.hiddenSources)) payload.hiddenSources = cfg.hiddenSources.slice(0, 50);
+    if (cfg.customMission !== undefined) payload.customMission = cfg.customMission ? cleanPlain(cfg.customMission) : null;
     await setDoc(doc(db, "app_meta", "config"), payload, { merge: true });
     return payload;
+  },
+
+  async saveHiddenSources(hiddenList) {
+    await setDoc(doc(db, "app_meta", "config"), {
+      hiddenSources: Array.isArray(hiddenList) ? hiddenList.slice(0, 50) : [],
+      updatedBy: "Basem",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  },
+
+  async saveCustomMission(mission) {
+    await setDoc(doc(db, "app_meta", "config"), {
+      customMission: mission ? cleanPlain(mission) : null,
+      updatedBy: "Basem",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  },
+
+  async saveCustomGlossary(glossaryMap) {
+    await setDoc(doc(db, "app_meta", "glossary"), {
+      customGlossary: cleanPlain(glossaryMap || {}),
+      updatedBy: "Basem",
+      updatedAt: serverTimestamp()
+    });
+  },
+
+  async pushVocabToAhsen(en, tr, pos) {
+    await this.updateStudyState(s => {
+      s.vocabDeck = Array.isArray(s.vocabDeck) ? s.vocabDeck : [];
+      const low = String(en || "").trim().toLowerCase();
+      if (low && !s.vocabDeck.some(x => String(x.en || "").toLowerCase() === low)) {
+        s.vocabDeck.unshift({ en: String(en).trim(), tr: String(tr).trim(), pos: String(pos || "terim").trim(), savedAt: Date.now() });
+      }
+      return s;
+    });
+  },
+
+  async restoreStudyJson(rawSnapshot) {
+    await this.updateStudyState(() => ({
+      answers: rawSnapshot.answers || {},
+      eliminated: rawSnapshot.eliminated || {},
+      bookmarks: rawSnapshot.bookmarks || {},
+      notes: rawSnapshot.notes || {},
+      highlights: rawSnapshot.highlights || {},
+      mistakeBox: rawSnapshot.mistakeBox || {},
+      vocabDeck: Array.isArray(rawSnapshot.vocabDeck) ? rawSnapshot.vocabDeck.slice(0, 500) : [],
+      dailyCounts: rawSnapshot.dailyCounts || {},
+      catTimes: rawSnapshot.catTimes || {},
+      seenNoteVersion: String(rawSnapshot.seenNoteVersion || "").slice(0, 100),
+      seenWhatsNew: String(rawSnapshot.seenWhatsNew || "").slice(0, 100),
+      theme: String(rawSnapshot.theme || "paper").slice(0, 40),
+      fontScale: String(rawSnapshot.fontScale || "md").slice(0, 20),
+      autoNext: Boolean(rawSnapshot.autoNext),
+      soundOn: rawSnapshot.soundOn !== false,
+      hapticsOn: rawSnapshot.hapticsOn !== false,
+      tabletFlip: Boolean(rawSnapshot.tabletFlip),
+      elapsedSec: Math.max(0, Number(rawSnapshot.elapsedSec) || 0),
+      presence: rawSnapshot.presence || {}
+    }));
   },
 
   async saveCustomQuestion(q, isUpdate = false) {
@@ -557,6 +645,7 @@ window.Yokdil.Cloud = {
   startStudentSync,
   schedulePush,
   flushStudentState,
+  pingPresence,
   logEvent,
   Admin,
   toMs,

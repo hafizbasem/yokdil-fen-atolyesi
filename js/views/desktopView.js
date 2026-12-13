@@ -28,10 +28,8 @@ window.Yokdil.DesktopView = (function () {
             <button type="button" class="btn sm" data-open-sheet="search">🔍 Ara</button>
             <button type="button" class="btn sm" data-dt-page="vocab">Kelimeler (${state.vocabDeck.length})</button>
             <button type="button" class="btn sm" data-dt-page="guide">📖 Cep Rehberi</button>
-            <button type="button" class="btn sm rose" data-open-sheet="sync">📲 QR Aktarım</button>
             <button type="button" class="btn sm" data-open-sheet="pdf">Çıkmış Sorular</button>
             ${P.themeFontControlsHtml(state)}
-            ${P.deviceSwitcherHtml(state)}
           </div>
         </header>
 
@@ -63,6 +61,8 @@ window.Yokdil.DesktopView = (function () {
               ${mistakeCount > 0 ? `<button type="button" class="btn danger" data-action="retry-wrong">Tekrar Kutusu (${mistakeCount})</button>` : ""}
               <button type="button" class="btn" data-open-source="Tümü">Tüm Sorular (${all.length})</button>
             </div>
+
+            ${P.customMissionCardHtml()}
 
             ${P.dailyRhythmHtml(store)}
 
@@ -229,7 +229,6 @@ window.Yokdil.DesktopView = (function () {
           <div style="margin-top:auto; display:flex; flex-direction:column; gap:6px; padding-top:10px; border-top:1px solid var(--border);">
             <button type="button" class="btn sm" data-dt-page="vocab">Kelime Defterim (${state.vocabDeck.length})</button>
             <button type="button" class="btn sm" data-dt-page="guide">📖 YÖKDİL Cep Rehberi</button>
-            <button type="button" class="btn sm rose" data-open-sheet="sync">📲 QR Aktarım</button>
             <button type="button" class="btn sm" data-open-sheet="pdf">Resmi Çıkmış Sorular</button>
           </div>
         </aside>
@@ -244,7 +243,6 @@ window.Yokdil.DesktopView = (function () {
             <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
               <button type="button" class="btn sm" data-dt-page="summary">Karne (%${stats.pct})</button>
               ${P.themeFontControlsHtml(state)}
-              ${P.deviceSwitcherHtml(state)}
             </div>
           </div>
 

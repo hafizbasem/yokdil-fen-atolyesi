@@ -65,6 +65,7 @@ window.Yokdil.MobileView = (function () {
 
       ${whatsNewHtml}
       ${installHtml}
+      ${P.customMissionCardHtml()}
 
       <section class="mb-daily-cta">
         <div style="min-width:0;">
@@ -241,12 +242,12 @@ window.Yokdil.MobileView = (function () {
       ${P.summaryPanelHtml(store, false)}
 
       <section class="panel-box" style="display:flex; flex-direction:column; gap:12px;">
-        <div style="font-family:var(--font-serif); font-size:1.45rem;">Araçlar &amp; Aktarım</div>
+        <div style="font-family:var(--font-serif); font-size:1.45rem;">Çalışma Araçları</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn rose" data-open-sheet="sync">📲 QR Aktarım</button>
-          <button type="button" class="btn" data-open-sheet="guide">📖 Cep Rehberi</button>
-          <button type="button" class="btn" data-open-sheet="pdf">Çıkmış Sorular</button>
+          <button type="button" class="btn rose" data-open-sheet="guide">📖 Cep Rehberi</button>
           <button type="button" class="btn" data-action="start-mini-exam">⏱ Mini Deneme</button>
+          <button type="button" class="btn" data-open-sheet="pdf">▤ Çıkmış Sorular</button>
+          <button type="button" class="btn" data-open-sheet="search">🔍 Sorularda Ara</button>
         </div>
       </section>
 
@@ -263,10 +264,6 @@ window.Yokdil.MobileView = (function () {
           <button type="button" class="btn sm ${state.soundOn ? "accent" : ""}" data-action="toggle-sound">Ses: ${state.soundOn ? "Açık" : "Kapalı"}</button>
           <button type="button" class="btn sm ${state.autoNext ? "accent" : ""}" data-action="toggle-autonext">Oto Geçiş: ${state.autoNext ? "Açık" : "Kapalı"}</button>
           <button type="button" class="btn sm ${state.wakeLockOn ? "accent" : ""}" data-action="toggle-wakelock">Ekran Açık: ${state.wakeLockOn ? "Açık" : "Kapalı"}</button>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
-          <span style="font-size:0.78rem; color:var(--ink-muted);">Cihaz Modu</span>
-          ${P.deviceSwitcherHtml(state)}
         </div>
       </section>
     `;
@@ -319,7 +316,7 @@ window.Yokdil.MobileView = (function () {
               : `<button type="button" class="mb-src-chip" data-open-sheet="sources"><span>${P.esc(chipLabel)}</span><span style="opacity:0.6;">▾</span></button>`}
             <div style="display:flex; align-items:center; gap:5px;">
               <button type="button" class="btn icon-only sm" data-open-sheet="search" title="Ara">🔍</button>
-              <button type="button" class="btn icon-only sm" data-open-sheet="sync" title="QR Aktarım">📲</button>
+              <button type="button" class="btn icon-only sm" data-open-sheet="guide" title="Cep Rehberi">📖</button>
               <button type="button" class="btn icon-only sm" data-action="cycle-theme" title="Tema Değiştir">${state.theme === "ink" ? "☀" : state.theme === "lavender" ? "🌙" : "✿"}</button>
             </div>
           </div>

@@ -23,8 +23,7 @@
 
   function clockTime(ms) {
     if (!ms) return "--:--";
-    const d = new Date(ms);
-    return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    return new Date(ms).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   }
 
   const state = {
@@ -32,12 +31,12 @@
     authorized: false,
     user: null,
     authError: "",
-    connected: false,
     tab: "live",
     // Live Firestore streams
     study: null,
     events: [],
     liveConfig: null,
+    customGlossary: {},
     customQuestions: [],
     overrides: {},
     // UI state
@@ -93,7 +92,7 @@
   function validate(qs) {
     const issues = [];
     const seen = new Set();
-    const G = (window.Yokdil && window.Yokdil.GLOSSARY) || {};
+    const G = { ...((window.Yokdil && window.Yokdil.GLOSSARY) || {}), ...(state.customGlossary || {}) };
     qs.forEach(q => {
       const tag = `${q._srcLabel} · S${q.num || "?"} (${q.id})`;
       if (seen.has(q.id)) issues.push({ lvl: "err", msg: `Tekrar eden ID: ${q.id}` });
@@ -140,11 +139,30 @@
       else if (i > 0) break;
     }
 
+    // Weakest category insight
+    const byCat = {};
+    qs.forEach(q => {
+      const r = answers[q.id];
+      if (!r || !r.revealed) return;
+      const c = (byCat[q.category] = byCat[q.category] || { done: 0, ok: 0 });
+      c.done++;
+      if (r.status === "ok") c.ok++;
+    });
+    let weakestCat = null, worstRate = 2;
+    Object.entries(byCat).forEach(([cat, d]) => {
+      if (d.done >= 1) {
+        const rate = d.ok / d.done;
+        if (rate < worstRate) { worstRate = rate; weakestCat = { cat, pct: Math.round(rate * 100), done: d.done }; }
+      }
+    });
+
+    const clueUses = state.events.filter(e => e.type === "clue").length;
+
     return {
       totalQ: qs.filter(q => !q._hidden).length,
       recs, ok, err, peek, acc, todayCnt, mistakes, notes, bms, vocab,
       daily, catTimes: st.catTimes || {}, elapsedSec: st.elapsedSec || 0,
-      pres, lastMs, isOnline, streak
+      pres, lastMs, isOnline, streak, weakestCat, clueUses
     };
   }
 
@@ -173,9 +191,18 @@
     const t = clockTime(ms);
     let cls = "info", icon = "•", text = ev.detail || ev.type;
     if (ev.type === "answer") {
-      cls = ev.status === "ok" ? "ok" : "err";
-      icon = ev.status === "ok" ? "✅" : "❌";
-      text = `<strong>${esc(ev.qLabel || ev.qid)}</strong> (${esc(ev.category || "")}) — ${ev.status === "ok" ? `Doğru (${esc(ev.chosen)})` : `Yanlış (${esc(ev.chosen)} → Doğrusu ${esc(ev.correct)})`}${ev.secSpent ? ` · ${ev.secSpent} sn` : ""}`;
+      if (ev.status === "peek") {
+        cls = "info"; icon = "👁";
+        text = `<strong>${esc(ev.qLabel || ev.qid)}</strong> — Cevaba baktı (${esc(ev.correct || "")})`;
+      } else {
+        cls = ev.status === "ok" ? "ok" : "err";
+        icon = ev.status === "ok" ? "✅" : "❌";
+        text = `<strong>${esc(ev.qLabel || ev.qid)}</strong> (${esc(ev.category || "")}) — ${ev.status === "ok" ? `Doğru (${esc(ev.chosen)})` : `Yanlış (${esc(ev.chosen)} → Doğrusu ${esc(ev.correct)})`}${ev.secSpent ? ` · ${ev.secSpent} sn` : ""}`;
+      }
+    } else if (ev.type === "clue") {
+      icon = "✨"; text = `<strong>${esc(ev.qLabel || ev.qid)}</strong> — ${esc(ev.detail || "İpucu kullandı")}`;
+    } else if (ev.type === "bookmark") {
+      icon = "★"; text = `<strong>${esc(ev.qLabel || ev.qid)}</strong> — İşaretliler'e ekledi`;
     } else if (ev.type === "vocab") {
       icon = "📖"; text = `Kelime defterine ekledi: <strong>${esc(ev.detail)}</strong>`;
     } else if (ev.type === "note") {
@@ -204,6 +231,8 @@
       ? `<strong>Ahsen şu an aktif</strong> · ${esc(m.pres.device || "Cihaz")} · ${esc(pageMap[m.pres.page] || m.pres.page || "Çalışıyor")}${m.pres.currentQLabel && m.pres.page === "solve" ? ` · <span class="tag exam-tag">${esc(m.pres.currentQLabel)}</span>` : ""}`
       : `<strong>Ahsen şu an çevrimdışı</strong> · Son görülme: ${esc(relTime(m.lastMs))}${m.pres.device ? ` (${esc(m.pres.device)})` : ""}`;
 
+    const activeMission = cfg.customMission && cfg.customMission.active ? cfg.customMission : null;
+
     return `
       <div class="ad-top">
         <div>
@@ -228,9 +257,18 @@
         <div class="ad-card ${m.mistakes.length ? "warn" : "good"}"><div class="n">${m.mistakes.length}</div><div class="l">Tekrar kutusu</div></div>
         <div class="ad-card"><div class="n">${m.streak}</div><div class="l">Günlük seri</div></div>
         <div class="ad-card"><div class="n">${m.vocab.length}</div><div class="l">Kelime defteri</div></div>
+        <div class="ad-card"><div class="n">${m.clueUses}</div><div class="l">İpucu kullanımı</div></div>
         <div class="ad-card"><div class="n">${Math.round(m.elapsedSec / 60)} dk</div><div class="l">Toplam çalışma</div></div>
-        <div class="ad-card"><div class="n">${state.customQuestions.length}</div><div class="l">Canlı eklenen soru</div></div>
       </div>
+
+      ${m.weakestCat ? `
+        <div class="ad-issue" style="justify-content:space-between; align-items:center; flex-wrap:wrap; border-color:var(--rose-border); background:var(--rose-soft);">
+          <div>
+            <strong>🎯 Akıllı Koç Özeti:</strong> Şu an en çok destek gereken konu <strong>${esc(m.weakestCat.cat)}</strong> (%${m.weakestCat.pct} doğruluk, ${m.weakestCat.done} soru) · Tahmini YÖKDİL puanı: <strong>${m.acc}</strong> / ${cfg.targetScore || 75} hedef.
+          </div>
+          <button type="button" class="btn sm primary" data-assign-weak="${esc(m.weakestCat.cat)}">⚡ Bu Konudan Özel Görev Ata</button>
+        </div>
+      ` : ""}
 
       <div class="ad-grid2">
         <section class="panel-box">
@@ -243,22 +281,34 @@
           </div>
         </section>
 
-        <section class="panel-box" style="display:flex; flex-direction:column; gap:10px;">
-          <h2 style="margin:0;">Ahsen'e Anlık Not Gönder</h2>
-          <div class="ad-sub">Kaydet dediğin saniye Ahsen'in telefon ve tabletinde yeni not + mühür noktası canlı görünür.</div>
-          <div>
-            <label class="ad-lbl" for="qNoteTitle">Başlık</label>
-            <input id="qNoteTitle" class="ad-input full" value="${esc(cfg.personalNoteTitle || "Basem'den Günün Notu")}" />
-          </div>
-          <div>
-            <label class="ad-lbl" for="qNoteBody">Mesajın</label>
-            <textarea id="qNoteBody" class="ad-input" rows="4">${esc(cfg.personalNote || "")}</textarea>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <button type="button" class="btn primary" data-act="quick-send-note">⚡ Anında Gönder</button>
-            <button type="button" class="btn sm" data-tab="config">Tüm Ayarlar →</button>
-          </div>
-        </section>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <section class="panel-box" style="display:flex; flex-direction:column; gap:9px;">
+            <h2 style="margin:0;">Ahsen'e Anlık Not Gönder</h2>
+            <div>
+              <label class="ad-lbl" for="qNoteTitle">Başlık</label>
+              <input id="qNoteTitle" class="ad-input full" value="${esc(cfg.personalNoteTitle || "Basem'den Günün Notu")}" />
+            </div>
+            <div>
+              <label class="ad-lbl" for="qNoteBody">Mesajın</label>
+              <textarea id="qNoteBody" class="ad-input" rows="3">${esc(cfg.personalNote || "")}</textarea>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn primary sm" data-act="quick-send-note">⚡ Anında Gönder</button>
+              <button type="button" class="btn sm" data-tab="config">Görev &amp; Kaynaklar →</button>
+            </div>
+          </section>
+
+          <section class="panel-box" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h2 style="margin:0;">Aktif Özel Görev</h2>
+              ${activeMission ? `<span class="ad-flag good">AHSEN'DE GÖRÜNÜYOR</span>` : `<span class="ad-flag">YOK</span>`}
+            </div>
+            ${activeMission ? `
+              <div style="font-size:0.84rem;"><strong>${esc(activeMission.title)}</strong> — ${esc(activeMission.message || "")} (${activeMission.count || 8} soru)</div>
+              <button type="button" class="btn sm danger" data-act="clear-mission">Görevi Kaldır</button>
+            ` : `<div class="ad-sub">Şu an aktif özel görev yok. <strong>Not, Görev &amp; Kaynaklar</strong> sekmesinden tek tıkla atayabilirsin.</div>`}
+          </section>
+        </div>
       </div>
     `;
   }
@@ -303,6 +353,7 @@
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
           <button type="button" class="btn sm" data-act="export-study-json">⬇ Yedek İndir (.json)</button>
+          <label class="btn sm" style="cursor:pointer;">⬆ JSON Geri Yükle<input type="file" id="restoreStudyInput" accept=".json" style="display:none;" /></label>
           ${m.mistakes.length ? `<button type="button" class="btn sm rose" data-act="clear-mistakes">Tekrar Kutusunu Temizle</button>` : ""}
           <button type="button" class="btn sm danger" data-act="reset-all-progress">İlerlemeyi Sıfırla</button>
         </div>
@@ -371,65 +422,127 @@
           <h2>Ahsen'in Notları (${m.notes.length})</h2>
           ${m.notes.map(([id, txt]) => `<div class="ad-issue" style="margin-bottom:6px;"><div><div style="font-size:0.72rem; color:var(--ink-muted);">${qLine(id)}</div><div>${esc(txt)}</div></div></div>`).join("") || `<div class="ad-sub">Henüz not yazmadı.</div>`}
         </section>
-        <section class="panel-box">
-          <h2>Kelime Defteri (${m.vocab.length})</h2>
-          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:14px;">
+
+        <section class="panel-box" style="display:flex; flex-direction:column; gap:10px;">
+          <h2 style="margin:0;">Kelime Defteri (${m.vocab.length})</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
             ${m.vocab.map(w => `<span class="kv-pill"><b>${esc(w.en)}</b> · ${esc(w.tr)}</span>`).join("") || `<span class="ad-sub">Henüz kelime kaydetmedi.</span>`}
           </div>
-          <h2>★ İşaretlediği Sorular (${m.bms.length})</h2>
+          <div style="border-top:1px solid var(--border); padding-top:10px;">
+            <label class="ad-lbl">Ahsen'in Defterine Canlı Kelime Ekle</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px;">
+              <input id="pushVocEn" class="ad-input" placeholder="İngilizce (ör. catalyst)" />
+              <input id="pushVocTr" class="ad-input" placeholder="Türkçe (ör. katalizör)" />
+              <button type="button" class="btn sm primary" data-act="push-vocab-ahsen">+ Ekle</button>
+            </div>
+          </div>
+          <h2 style="margin:6px 0 0;">★ İşaretlediği Sorular (${m.bms.length})</h2>
           ${m.bms.map(id => `<div style="font-size:0.81rem; padding:4px 0; border-bottom:1px solid var(--border);">${qLine(id)}</div>`).join("") || `<div class="ad-sub">İşaretli soru yok.</div>`}
         </section>
       </div>
     `;
   }
 
-  function viewConfig(cfg) {
+  function viewConfig(qs, cfg) {
+    const hiddenSet = new Set(cfg.hiddenSources || []);
+    const srcMap = new Map();
+    const cfgSrcs = (window.Yokdil && window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.SOURCES) || {};
+    Object.values(cfgSrcs).forEach(s => srcMap.set(s.id, { id: s.id, label: s.label, type: s.type, count: 0 }));
+    qs.forEach(q => {
+      if (!srcMap.has(q.sourceId)) srcMap.set(q.sourceId, { id: q.sourceId, label: q._srcLabel, type: q._srcType, count: 0 });
+      srcMap.get(q.sourceId).count++;
+    });
+    const sources = [...srcMap.values()];
+    const cats = ["Tümü", ...new Set(qs.map(q => q.category))];
+    const curM = cfg.customMission || {};
+    const customGlossEntries = Object.entries(state.customGlossary || {});
+
     return `
       <div class="ad-top">
         <div>
-          <h1>Canlı Günün Notu &amp; Ayarlar</h1>
-          <div class="ad-sub">Buradan yaptığın her değişiklik doğrudan Firestore'a yazılır; Ahsen'in cihazında dosya indirmeden anında güncellenir.</div>
+          <h1>Canlı Not, Görev, Kaynak &amp; Sözlük Yönetimi</h1>
+          <div class="ad-sub">Her kayıt doğrudan Cloud Firestore'a gider; Ahsen'in cihazı anında güncellenir.</div>
         </div>
       </div>
 
-      <section class="panel-box ad-form" style="max-width:740px;">
-        <div>
-          <label class="ad-lbl" for="cfNoteTitle">Günün Notu Başlığı</label>
-          <input id="cfNoteTitle" class="ad-input full" value="${esc(cfg.personalNoteTitle || "")}" />
-        </div>
-        <div>
-          <label class="ad-lbl" for="cfNote">Günün Notu Metni</label>
-          <textarea id="cfNote" class="ad-input" rows="4">${esc(cfg.personalNote || "")}</textarea>
-        </div>
-        <div>
-          <label class="ad-lbl" for="cfWelcome">Ana Sayfa Karşılama Cümlesi</label>
-          <input id="cfWelcome" class="ad-input full" value="${esc(cfg.welcomeSubtitle || "")}" />
-        </div>
-        <div class="ad-row2">
-          <div>
-            <label class="ad-lbl" for="cfGoal">Günlük Soru Hedefi</label>
-            <input id="cfGoal" type="number" min="1" max="200" class="ad-input full" value="${cfg.dailyGoal || 10}" />
+      <div class="ad-grid2">
+        <section class="panel-box ad-form">
+          <h2 style="margin:0;">Günün Notu &amp; Hedefler</h2>
+          <div><label class="ad-lbl">Günün Notu Başlığı</label><input id="cfNoteTitle" class="ad-input full" value="${esc(cfg.personalNoteTitle || "")}" /></div>
+          <div><label class="ad-lbl">Günün Notu Metni</label><textarea id="cfNote" class="ad-input" rows="3">${esc(cfg.personalNote || "")}</textarea></div>
+          <div><label class="ad-lbl">Karşılama Cümlesi</label><input id="cfWelcome" class="ad-input full" value="${esc(cfg.welcomeSubtitle || "")}" /></div>
+          <div class="ad-row2">
+            <div><label class="ad-lbl">Günlük Soru Hedefi</label><input id="cfGoal" type="number" min="1" max="200" class="ad-input full" value="${cfg.dailyGoal || 10}" /></div>
+            <div><label class="ad-lbl">Hedef YÖKDİL Puanı</label><input id="cfTarget" type="number" min="10" max="100" class="ad-input full" value="${cfg.targetScore || 75}" /></div>
           </div>
-          <div>
-            <label class="ad-lbl" for="cfTarget">Hedef YÖKDİL Puanı</label>
-            <input id="cfTarget" type="number" min="10" max="100" class="ad-input full" value="${cfg.targetScore || 75}" />
+          <div class="ad-row2">
+            <div><label class="ad-lbl">Yenilik Kodu</label><input id="cfNewsV" class="ad-input full" value="${esc(cfg.whatsNewVersion || "")}" /></div>
+            <div><label class="ad-lbl">Yenilik Metni</label><input id="cfNews" class="ad-input full" value="${esc(cfg.whatsNewText || "")}" /></div>
           </div>
-        </div>
-        <div class="ad-row2">
-          <div>
-            <label class="ad-lbl" for="cfNewsV">Yenilik Bildirimi Kodu (değişirse yeniden çıkar)</label>
-            <input id="cfNewsV" class="ad-input full" value="${esc(cfg.whatsNewVersion || "")}" />
-          </div>
-          <div>
-            <label class="ad-lbl" for="cfNews">Yenilik Bildirimi Metni</label>
-            <input id="cfNews" class="ad-input full" value="${esc(cfg.whatsNewText || "")}" />
-          </div>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding-top:6px;">
           <button type="button" class="btn primary" data-act="save-live-config">⚡ Canlı Kaydet &amp; Yayınla</button>
-          <span style="font-size:0.78rem; color:var(--ink-muted);">Son güncelleme: ${esc(relTime(window.Yokdil.Cloud ? window.Yokdil.Cloud.toMs(cfg.updatedAt) : 0))}</span>
-        </div>
-      </section>
+        </section>
+
+        <section class="panel-box ad-form" style="align-content:start;">
+          <h2 style="margin:0;">Ahsen'e Özel Canlı Görev Ata</h2>
+          <div class="ad-sub">Ana sayfasında özel bir görev kartı olarak anında belirir ve tek tıkla seçtiğin soruları açar.</div>
+          <div><label class="ad-lbl">Görev Başlığı</label><input id="msTitle" class="ad-input full" value="${esc(curM.title || "Akşam Mini Çalışması")}" placeholder="Ör: 2026-YÖKDİL/1 Tekrarı" /></div>
+          <div><label class="ad-lbl">Kısa Motivasyon Mesajı</label><input id="msMsg" class="ad-input full" value="${esc(curM.message || "Sakin sakin çöz, sonunda birlikte bakalım.")}" /></div>
+          <div class="ad-row2">
+            <div>
+              <label class="ad-lbl">Kaynak</label>
+              <select id="msSrc" class="ad-input full">
+                <option value="Tümü">Tüm Kaynaklar</option>
+                ${sources.map(s => `<option value="${esc(s.id)}" ${curM.sourceId === s.id ? "selected" : ""}>${esc(s.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="ad-lbl">Konu</label>
+              <select id="msCat" class="ad-input full">
+                ${cats.map(c => `<option value="${esc(c)}" ${curM.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div><label class="ad-lbl">Soru Sayısı</label><input id="msCount" type="number" min="1" max="30" class="ad-input full" value="${curM.count || 8}" /></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn primary" data-act="send-mission">⚡ Görevi Canlı Gönder</button>
+            ${curM.active ? `<button type="button" class="btn danger" data-act="clear-mission">Aktif Görevi Kaldır</button>` : ""}
+          </div>
+        </section>
+      </div>
+
+      <div class="ad-grid2">
+        <section class="panel-box">
+          <h2>Kaynak Görünürlük Kontrolü</h2>
+          <div class="ad-sub" style="margin-bottom:8px;">İstediğin kaynağı Ahsen'den geçici olarak gizleyebilir veya sınav haftası açabilirsin.</div>
+          <table class="ad-table">
+            <tr><th>Kaynak</th><th>Soru</th><th>Durum</th></tr>
+            ${sources.map(s => {
+              const isHid = hiddenSet.has(s.id);
+              return `<tr class="${isHid ? "is-hidden" : ""}">
+                <td><strong>${esc(s.label)}</strong><div style="font-size:0.71rem; color:var(--ink-muted);">${esc(s.type)}</div></td>
+                <td>${s.count}</td>
+                <td><button type="button" class="btn sm ${isHid ? "" : "primary"}" data-toggle-src="${esc(s.id)}">${isHid ? "🙈 Gizli — Aç" : "👁 Aktif — Gizle"}</button></td>
+              </tr>`;
+            }).join("")}
+          </table>
+        </section>
+
+        <section class="panel-box ad-form" style="align-content:start;">
+          <h2 style="margin:0;">Canlı Dokun-Anla Sözlük (+${customGlossEntries.length} özel terim)</h2>
+          <div class="ad-sub">Buraya eklediğin Fen terimleri Ahsen'in soru metinlerinde anında altı noktalı tıklanabilir olur.</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 90px auto; gap:6px;">
+            <input id="glEn" class="ad-input" placeholder="İngilizce (en)" />
+            <input id="glTr" class="ad-input" placeholder="Türkçe anlamı" />
+            <input id="glPos" class="ad-input" placeholder="tür (fiil/isim)" value="isim" />
+            <button type="button" class="btn sm primary" data-act="add-glossary">+ Ekle</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; max-height:220px; overflow-y:auto;">
+            ${customGlossEntries.map(([en, v]) => `
+              <span class="kv-pill"><b>${esc(en)}</b> (${esc(v[1] || "")}): ${esc(v[0] || "")} <button type="button" style="border:none; background:none; cursor:pointer; color:var(--err); font-weight:700;" data-del-gloss="${esc(en)}">✕</button></span>
+            `).join("") || `<span class="ad-sub">376 yerleşik Fen kelimesine ek henüz özel kelime eklenmedi.</span>`}
+          </div>
+        </section>
+      </div>
     `;
   }
 
@@ -455,8 +568,8 @@
     return `
       <div class="ad-top">
         <div>
-          <h1>Sorular — Canlı Düzenleme</h1>
-          <div class="ad-sub">${list.length} / ${qs.length} soru · Satıra tıkla, anında düzenle veya gizle/göster.</div>
+          <h1>Sorular — Tam Canlı Düzenleme</h1>
+          <div class="ad-sub">${list.length} / ${qs.length} soru · Satıra tıkla, şıklar ve neden-yanlış açıklamaları dahil her alanı anında düzenle.</div>
         </div>
         <button type="button" class="btn primary sm" data-tab="add">+ Canlı Soru / PDF Ekle</button>
       </div>
@@ -504,16 +617,32 @@
 
   function renderQuestionDetail(q) {
     const isEd = state.editingQ === q.id;
+    const cats = ["Kelime & Dilbilgisi", "Cloze Test", "Cümle Tamamlama", "Çeviri", "Paragraf Tamamlama", "Anlam Bozan", "Okuma Parçası"];
     if (isEd) {
+      const opts = q.options || {};
+      const rs = q.optionReasons || {};
       return `
         <div class="ad-detail">
-          <strong>Canlı Soru Düzenleyici (${esc(q.id)})</strong>
-          <div><label class="ad-lbl">Soru Kökü</label><textarea id="edStem" class="ad-input" rows="3">${esc(q.stem || "")}</textarea></div>
+          <strong>Tam Canlı Soru Düzenleyici (${esc(q.id)})</strong>
           <div class="ad-row2">
+            <div><label class="ad-lbl">Konu</label><select id="edCat" class="ad-input full">${cats.map(c => `<option ${q.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
             <div><label class="ad-lbl">Doğru Şık</label><select id="edAns" class="ad-input full">${["A", "B", "C", "D", "E"].map(x => `<option ${q.answer === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
-            <div><label class="ad-lbl">İpucu (Clue)</label><input id="edClue" class="ad-input full" value="${esc(q.clue || "")}" /></div>
           </div>
-          <div><label class="ad-lbl">Çözüm Açıklaması (Hint)</label><textarea id="edHint" class="ad-input" rows="2">${esc(q.hint || "")}</textarea></div>
+          <div><label class="ad-lbl">Okuma / Cloze Parçası (isteğe bağlı)</label><textarea id="edPassage" class="ad-input" rows="2">${esc(q.passage || "")}</textarea></div>
+          <div><label class="ad-lbl">Soru Kökü</label><textarea id="edStem" class="ad-input" rows="3">${esc(q.stem || "")}</textarea></div>
+          <div>
+            <label class="ad-lbl">Şıklar (A–E) ve Neden Yanlış / Doğru Açıklamaları</label>
+            <div style="display:grid; gap:6px;">
+              ${["A", "B", "C", "D", "E"].map(k => `
+                <div class="ad-row2">
+                  <input id="edOpt${k}" class="ad-input" value="${esc(opts[k] || "")}" placeholder="${k} şıkkı" />
+                  <input id="edRea${k}" class="ad-input" value="${esc(rs[k] || "")}" placeholder="${k} şıkkı açıklaması (neden doğru/yanlış)" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div><label class="ad-lbl">İpucu (Clue)</label><input id="edClue" class="ad-input full" value="${esc(q.clue || "")}" /></div>
+          <div><label class="ad-lbl">Çözüm Özeti (Hint)</label><textarea id="edHint" class="ad-input" rows="2">${esc(q.hint || "")}</textarea></div>
           <div><label class="ad-lbl">Tam Türkçe Çeviri</label><textarea id="edTr" class="ad-input" rows="2">${esc(q.turkishTranslation || "")}</textarea></div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn primary sm" data-save-edit="${esc(q.id)}" data-is-custom="${q._isCustom ? "1" : "0"}">⚡ Canlı Kaydet</button>
@@ -528,7 +657,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <span class="tag">${esc(q.id)}</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn sm primary" data-start-edit="${esc(q.id)}">✎ Canlı Düzenle</button>
+            <button type="button" class="btn sm primary" data-start-edit="${esc(q.id)}">✎ Tam Canlı Düzenle</button>
             <button type="button" class="btn sm" data-toggle-hide="${esc(q.id)}" data-is-custom="${q._isCustom ? "1" : "0"}" data-cur-hidden="${q._hidden ? "1" : "0"}">${q._hidden ? "👁 Göster" : "🙈 Gizle"}</button>
             ${q._hasOverride ? `<button type="button" class="btn sm" data-clear-override="${esc(q.id)}">↺ Orijinale Dön</button>` : ""}
             ${q._isCustom ? `<button type="button" class="btn sm danger" data-del-custom="${esc(q.id)}">🗑 Kalıcı Sil</button>` : ""}
@@ -554,7 +683,7 @@
       <div class="ad-top">
         <div>
           <h1>Canlı Soru &amp; ÖSYM PDF Ekle</h1>
-          <div class="ad-sub">Buradan eklediğin sorular veya yüklediğin ÖSYM PDF'leri anında Cloud Firestore'a kaydedilir ve Ahsen'in cihazında hemen görünür.</div>
+          <div class="ad-sub">Eklediğin her soru veya ÖSYM PDF'i anında Cloud Firestore'a yazılır ve Ahsen'in telefonunda hemen görünür.</div>
         </div>
       </div>
 
@@ -583,10 +712,10 @@
 
         <section class="panel-box ad-form" style="align-content:start;">
           <h2 style="margin:0;">ÖSYM PDF / JSON Toplu Canlı Yükle</h2>
-          <div class="ad-sub">İndirdiğin herhangi bir 80 soruluk veya %10 ÖSYM YÖKDİL Fen PDF'sini seç; sorular tarayıcıda ayrıştırılır ve tek tıkla canlı yayına geçer.</div>
+          <div class="ad-sub">İndirdiğin herhangi bir 80 soruluk veya %10 ÖSYM YÖKDİL Fen PDF'sini seç; sorular ayrıştırılır ve tek tıkla canlı yayına geçer.</div>
           <label class="dropzone" style="display:block;">
             <div style="font-weight:700; margin-bottom:4px;">📄 ÖSYM PDF veya JSON Dosyası Seç</div>
-            <div style="font-size:0.78rem; color:var(--ink-muted);">Çoklu dosya desteklenir · Mevcut sorularla otomatik tekrar kontrolü yapılır</div>
+            <div style="font-size:0.78rem; color:var(--ink-muted);">Çoklu dosya desteklenir · Tekrar kontrolü otomatik</div>
             <input type="file" id="livePdfInput" accept=".pdf,.json" multiple style="display:none;" />
           </label>
           <div id="livePdfStatus" class="ad-sub"></div>
@@ -664,7 +793,7 @@
     const tabs = [
       ["live", "Canlı İzleme", m.isOnline ? `<span class="ad-badge ok">AKTİF</span>` : ""],
       ["progress", "Ahsen'in İlerlemesi", `<span class="ad-badge accent">${m.recs.length}</span>`],
-      ["config", "Günün Notu & Ayarlar", ""],
+      ["config", "Not, Görev & Kaynak", ""],
       ["questions", "Sorular (Canlı)", `<span class="ad-badge accent">${qs.length}</span>`],
       ["add", "+ Canlı Soru / PDF", ""],
       ["system", "Kalite & Sistem", `<span class="ad-badge ${errs ? "" : "ok"}">${errs || "✓"}</span>`]
@@ -673,7 +802,7 @@
     let body = "";
     if (state.tab === "live") body = viewLive(qs, m, cfg);
     else if (state.tab === "progress") body = viewProgress(qs, m, cfg);
-    else if (state.tab === "config") body = viewConfig(cfg);
+    else if (state.tab === "config") body = viewConfig(qs, cfg);
     else if (state.tab === "questions") body = viewQuestions(qs);
     else if (state.tab === "add") body = viewAdd(qs);
     else body = viewSystem(qs);
@@ -723,6 +852,53 @@
     }
     if (t.closest("[data-more-q]")) { state.f.limit += 60; render(); return; }
 
+    // 1-click weakest category mission assignment
+    const weakBtn = t.closest("[data-assign-weak]");
+    if (weakBtn && Admin) {
+      const cat = weakBtn.getAttribute("data-assign-weak");
+      try {
+        await Admin.saveCustomMission({
+          id: "m-" + Date.now(),
+          active: true,
+          title: `Odak Görevi: ${cat}`,
+          message: `Bu konuda biraz pratik yapalım, 6 soru seçtim ✨`,
+          sourceId: "Tümü",
+          category: cat,
+          count: 6,
+          sentAt: Date.now()
+        });
+        toast(`"${cat}" görevi Ahsen'e anında gönderildi ⚡`);
+      } catch (err) { toast("Gönderilemedi: " + err.message); }
+      return;
+    }
+
+    // Source live hide/show toggle
+    const toggleSrc = t.closest("[data-toggle-src]");
+    if (toggleSrc && Admin) {
+      const sid = toggleSrc.getAttribute("data-toggle-src");
+      const cur = new Set((cfgNow().hiddenSources || []));
+      if (cur.has(sid)) cur.delete(sid);
+      else cur.add(sid);
+      try {
+        await Admin.saveHiddenSources([...cur]);
+        toast(cur.has(sid) ? "Kaynak Ahsen'den canlı gizlendi" : "Kaynak Ahsen'de aktif edildi");
+      } catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
+    // Delete live glossary word
+    const delGl = t.closest("[data-del-gloss]");
+    if (delGl && Admin) {
+      const word = delGl.getAttribute("data-del-gloss");
+      const next = { ...(state.customGlossary || {}) };
+      delete next[word];
+      try {
+        await Admin.saveCustomGlossary(next);
+        toast(`"${word}" sözlükten kaldırıldı`);
+      } catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
     // Question Live Actions
     const startEd = t.closest("[data-start-edit]");
     if (startEd) { state.editingQ = startEd.getAttribute("data-start-edit"); render(); return; }
@@ -732,13 +908,28 @@
     if (saveEd && Admin) {
       const qid = saveEd.getAttribute("data-save-edit");
       const isCustom = saveEd.getAttribute("data-is-custom") === "1";
+      const opts = {};
+      const reasons = {};
+      let hasReason = false;
+      ["A", "B", "C", "D", "E"].forEach(k => {
+        const ov = (document.getElementById("edOpt" + k)?.value || "").trim();
+        const rv = (document.getElementById("edRea" + k)?.value || "").trim();
+        if (ov) opts[k] = ov;
+        if (rv) { reasons[k] = rv; hasReason = true; }
+      });
       const patch = {
+        category: document.getElementById("edCat")?.value || "Kelime & Dilbilgisi",
         stem: (document.getElementById("edStem")?.value || "").trim(),
         answer: document.getElementById("edAns")?.value || "A",
         clue: (document.getElementById("edClue")?.value || "").trim(),
         hint: (document.getElementById("edHint")?.value || "").trim(),
-        turkishTranslation: (document.getElementById("edTr")?.value || "").trim()
+        turkishTranslation: (document.getElementById("edTr")?.value || "").trim(),
+        options: opts
       };
+      const pas = (document.getElementById("edPassage")?.value || "").trim();
+      if (pas) patch.passage = pas;
+      if (hasReason) patch.optionReasons = reasons;
+
       try {
         if (isCustom) {
           const orig = state.customQuestions.find(x => x.id === qid) || {};
@@ -747,7 +938,7 @@
           await Admin.saveQuestionOverride(qid, patch);
         }
         state.editingQ = null;
-        toast("Soru canlı olarak güncellendi!");
+        toast("Soru tüm alanlarıyla canlı güncellendi ⚡");
         render();
       } catch (err) { toast("Kaydedilemedi: " + err.message); }
       return;
@@ -845,6 +1036,42 @@
         });
         toast("Tüm ayarlar anında canlı yayınlandı ⚡");
       } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "send-mission") {
+      try {
+        await Admin.saveCustomMission({
+          id: "m-" + Date.now(),
+          active: true,
+          title: val("msTitle").trim() || "Basem'den Özel Görev",
+          message: val("msMsg").trim(),
+          sourceId: val("msSrc") || "Tümü",
+          category: val("msCat") || "Tümü",
+          count: Math.max(1, Math.min(30, Number(val("msCount")) || 8)),
+          sentAt: Date.now()
+        });
+        toast("Özel görev Ahsen'in ekranına anında gönderildi ⚡");
+      } catch (err) { toast("Gönderilemedi: " + err.message); }
+    } else if (act === "clear-mission") {
+      try {
+        await Admin.saveCustomMission(null);
+        toast("Aktif görev kaldırıldı");
+      } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "add-glossary") {
+      const en = val("glEn").trim().toLowerCase();
+      const tr = val("glTr").trim();
+      const pos = val("glPos").trim() || "isim";
+      if (!en || !tr) return toast("İngilizce kelime ve Türkçe anlamı gerekli");
+      try {
+        await Admin.saveCustomGlossary({ ...(state.customGlossary || {}), [en]: [tr, pos] });
+        toast(`"${en}" canlı sözlüğe eklendi ⚡`);
+      } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "push-vocab-ahsen") {
+      const en = val("pushVocEn").trim();
+      const tr = val("pushVocTr").trim();
+      if (!en || !tr) return toast("İngilizce ve Türkçe alanlarını doldur");
+      try {
+        await Admin.pushVocabToAhsen(en, tr, "terim");
+        toast(`"${en}" Ahsen'in Kelime Defterine eklendi ⚡`);
+      } catch (err) { toast("Hata: " + err.message); }
     } else if (act === "push-single-q") {
       const opts = { A: val("nqA").trim(), B: val("nqB").trim(), C: val("nqC").trim(), D: val("nqD").trim(), E: val("nqE").trim() };
       const stem = val("nqStem").trim();
@@ -864,7 +1091,7 @@
       };
       try {
         await Admin.saveCustomQuestion(q, false);
-        toast("Yeni soru canlı veritabanına eklendi! Ahsen hemen görebilir ⚡");
+        toast("Yeni soru canlı veritabanına eklendi ⚡");
         state.tab = "questions";
         render();
       } catch (err) { toast("Eklenemedi: " + err.message); }
@@ -914,7 +1141,7 @@
     }
   });
 
-  // Filters & Live PDF File Upload
+  // Filters, Live PDF Upload, & JSON Cloud Restore
   document.addEventListener("input", (e) => {
     const f = e.target.getAttribute && e.target.getAttribute("data-f");
     if (!f) return;
@@ -929,6 +1156,7 @@
   });
 
   document.addEventListener("change", async (e) => {
+    const Admin = window.Yokdil && window.Yokdil.Cloud && window.Yokdil.Cloud.Admin;
     if (e.target && e.target.id === "livePdfInput") {
       const stEl = document.getElementById("livePdfStatus");
       if (stEl) stEl.textContent = "PDF ayrıştırılıyor...";
@@ -942,10 +1170,22 @@
         if (stEl) stEl.textContent = "Hata: " + err.message;
       }
       e.target.value = "";
+    } else if (e.target && e.target.id === "restoreStudyInput" && Admin) {
+      try {
+        const file = e.target.files[0];
+        if (!file) return;
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== "object") throw new Error("Geçersiz JSON");
+        if (!confirm("Seçilen JSON yedeği Cloud Firestore'a geri yüklensin ve Ahsen'in cihazına uygulansın mı?")) return;
+        await Admin.restoreStudyJson(parsed);
+        toast("JSON yedeği buluta başarıyla geri yüklendi ⚡");
+      } catch (err) {
+        toast("Geri yükleme hatası: " + err.message);
+      }
+      e.target.value = "";
     }
   });
 
-  // Periodic UI tick to keep "X sn önce" / online status fresh
   setInterval(() => {
     if (state.authorized && state.tab === "live" && !document.activeElement?.matches("input,textarea")) {
       render();
@@ -966,11 +1206,11 @@
       if (unsubAll) { unsubAll(); unsubAll = null; }
 
       if (authorized) {
-        state.connected = true;
         unsubAll = Cloud.Admin.subscribeAll({
           onStudy: (d) => { state.study = d; render(); },
           onEvents: (arr) => { state.events = arr; render(); },
           onConfig: (c) => { state.liveConfig = c; if (!document.activeElement?.matches("input,textarea")) render(); },
+          onGlossary: (g) => { state.customGlossary = g || {}; if (!document.activeElement?.matches("input,textarea")) render(); },
           onCustomQuestions: (arr) => { state.customQuestions = arr; render(); },
           onOverrides: (map) => { state.overrides = map; render(); },
           onError: (name, err) => { console.warn("Firestore stream error:", name, err); }

@@ -62,6 +62,8 @@ window.Yokdil.TabletView = (function () {
           </div>
         ` : ""}
 
+        ${P.customMissionCardHtml()}
+
         ${P.dailyRhythmHtml(store)}
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
@@ -251,7 +253,6 @@ window.Yokdil.TabletView = (function () {
             </button>
           `).join("")}
           <div class="tb-rail-foot">
-            <button type="button" class="btn icon-only sm" data-open-sheet="sync" title="Telefon ↔ Tablet QR Aktarım">📲</button>
             <button type="button" class="btn icon-only sm" data-open-sheet="pdf" title="Resmi Çıkmış Sorular">▤</button>
           </div>
         </aside>
@@ -265,7 +266,6 @@ window.Yokdil.TabletView = (function () {
             <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
               <button type="button" class="btn sm" data-open-sheet="search">🔍 Ara</button>
               ${P.themeFontControlsHtml(state)}
-              ${P.deviceSwitcherHtml(state)}
             </div>
           </header>
           ${bodyHtml}

@@ -15,8 +15,8 @@ service cloud.firestore {
     //   - Silent Firebase Anonymous Auth (request.auth != null) shared
     //     across Ahsen's Android phone and Android tablet.
     //
-    // Collection: app_meta/{docId}  (currently doc 'config')
-    //   Read: Public (no PII; live daily note & app settings loaded immediately)
+    // Collection: app_meta/{docId}  (e.g., docs 'config' and 'glossary')
+    //   Read: Public (no PII; live daily note, mission, glossary & app settings loaded immediately)
     //   Write: Admin only
     //   Fields (all optional):
     //     - personalNoteTitle: string (<= 200 chars)
@@ -27,6 +27,9 @@ service cloud.firestore {
     //     - whatsNewText: string (<= 2000 chars)
     //     - dailyGoal: number (1..200)
     //     - targetScore: number (0..100)
+    //     - hiddenSources: list (<= 50 items) or null
+    //     - customMission: map (<= 15 keys; title, message, sourceId, category, count, active, sentAt, id) or null
+    //     - customGlossary: map (<= 500 keys; { word: [tr, pos] }) or null
     //     - updatedAt: timestamp (reasonable range)
     //     - updatedBy: string (<= 200 chars; non-PII display label recommended)
     //
@@ -160,6 +163,10 @@ service cloud.firestore {
       return !(field in data) || data[field] is bool;
     }
 
+    function isValidNullableBool(data, field) {
+      return !(field in data) || data[field] == null || data[field] is bool;
+    }
+
     function isValidOptionalNumber(data, field, minVal, maxVal) {
       return !(field in data) ||
              (data[field] is number &&
@@ -177,6 +184,12 @@ service cloud.firestore {
 
     function isValidOptionalMap(data, field, maxKeys) {
       return !(field in data) ||
+             (data[field] is map && data[field].size() <= maxKeys);
+    }
+
+    function isValidNullableMap(data, field, maxKeys) {
+      return !(field in data) ||
+             data[field] == null ||
              (data[field] is map && data[field].size() <= maxKeys);
     }
 
@@ -233,6 +246,25 @@ service cloud.firestore {
               (!('E' in data[field]) || (data[field].E is string && data[field].E.size() <= 2000)));
     }
 
+    function isValidOptionalCustomMission(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is map &&
+              data[field].size() <= 15 &&
+              isValidNullableString(data[field], 'id', 120) &&
+              isValidNullableString(data[field], 'title', 200) &&
+              isValidNullableString(data[field], 'message', 2000) &&
+              isValidNullableString(data[field], 'sourceId', 120) &&
+              isValidNullableString(data[field], 'category', 120) &&
+              isValidNullableNumber(data[field], 'count', 0, 500) &&
+              isValidNullableBool(data[field], 'active') &&
+              (!('sentAt' in data[field]) ||
+               data[field].sentAt == null ||
+               isReasonableTimestamp(data[field].sentAt) ||
+               (data[field].sentAt is number && data[field].sentAt >= 0 && data[field].sentAt <= 9999999999999) ||
+               (data[field].sentAt is string && data[field].sentAt.size() <= 120)));
+    }
+
     // ===============================================================
     // Domain Validators (Called in BOTH create and update rules)
     // ===============================================================
@@ -247,6 +279,9 @@ service cloud.firestore {
                'whatsNewText',
                'dailyGoal',
                'targetScore',
+               'hiddenSources',
+               'customMission',
+               'customGlossary',
                'updatedAt',
                'updatedBy'
              ]) &&
@@ -258,6 +293,9 @@ service cloud.firestore {
              isValidNullableString(data, 'whatsNewText', 2000) &&
              isValidOptionalNumber(data, 'dailyGoal', 1, 200) &&
              isValidOptionalNumber(data, 'targetScore', 0, 100) &&
+             isValidNullableList(data, 'hiddenSources', 50) &&
+             isValidOptionalCustomMission(data, 'customMission') &&
+             isValidNullableMap(data, 'customGlossary', 500) &&
              isValidOptionalTimestamp(data, 'updatedAt') &&
              isValidNullableString(data, 'updatedBy', 200);
     }

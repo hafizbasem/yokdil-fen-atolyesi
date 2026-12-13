@@ -567,11 +567,26 @@ window.Yokdil.Parts = (function () {
     `;
   }
 
+  function customMissionCardHtml() {
+    const m = window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.customMission;
+    if (!m || !m.active) return "";
+    return `
+      <section class="panel-box" style="border:1.5px solid var(--rose); background:linear-gradient(135deg, var(--rose-soft), var(--surface)); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div style="min-width:0; flex:1;">
+          <div style="font-family:var(--font-mono); font-size:0.67rem; text-transform:uppercase; color:var(--rose); font-weight:700; letter-spacing:0.06em;">✨ Basem'den Özel Görev</div>
+          <div style="font-family:var(--font-serif); font-size:1.38rem; line-height:1.15; margin:2px 0;">${esc(m.title || "Bugünkü Özel Çalışma")}</div>
+          ${m.message ? `<div style="font-size:0.81rem; color:var(--ink-soft); line-height:1.48;">${esc(m.message)}</div>` : ""}
+        </div>
+        <button type="button" class="btn primary" data-action="start-mission">Göreve Başla →</button>
+      </section>
+    `;
+  }
+
   return {
     esc, timeGreeting, timeAtmosphere, botanicalFlourishHtml, sourceLinkHtml,
     stemHtml, passageHtml, optionsHtml, clueHtml, solutionHtml, noteBoxHtml,
     scratchToolbarHtml, statusStampHtml, gaugeRingHtml, dailyRhythmHtml,
     vocabNotebookHtml, grammarGuideHtml, summaryPanelHtml, themeFontControlsHtml,
-    deviceSwitcherHtml
+    deviceSwitcherHtml, customMissionCardHtml
   };
 })();

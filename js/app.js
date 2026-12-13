@@ -558,6 +558,7 @@
     else if (act === "prev") Store.navigate("prev");
     else if (act === "next") Store.navigate("next");
     else if (act === "start-daily") { Gestures.pushBackLayer(); Store.startDailyLesson(); showToast("Bugünkü 12 soruluk akıllı dersin hazır!"); }
+    else if (act === "start-mission") { Gestures.pushBackLayer(); Store.startCustomMission(); showToast("Özel görevin başladı! Başarılar ✨"); }
     else if (act === "start-weakest") { Gestures.pushBackLayer(); Store.startWeakestDrill(); }
     else if (act === "start-mini-exam") { Gestures.pushBackLayer(); Store.startMiniExam(Store.state.sourceFilter); showToast("Mini Deneme başladı! Bitirince puanın hesaplanacak."); }
     else if (act === "finish-exam") { Store.finishExamMode(); showToast("Mini Deneme tamamlandı! Çözüm analizleri açıldı."); }
@@ -855,7 +856,8 @@
     if (!window.Yokdil.Cloud || window.Yokdil._cloudBooted) return;
     window.Yokdil._cloudBooted = true;
     window.Yokdil.Cloud.startStudentSync(Store, {
-      onLiveNote: (title) => showToast(`${title} güncellendi ✨`)
+      onLiveNote: (title) => showToast(`${title} güncellendi ✨`),
+      onLiveMission: (title) => showToast(`Basem yeni görev gönderdi: ${title} ✨`)
     });
   }
   if (window.Yokdil.Cloud) bootCloud();

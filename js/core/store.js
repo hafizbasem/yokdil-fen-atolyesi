@@ -177,22 +177,23 @@ window.Yokdil.Store = (function () {
       };
     };
 
+    const hiddenSrcs = new Set((window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.hiddenSources) || []);
     const base = [];
     sets.forEach(arr => {
       if (Array.isArray(arr)) arr.forEach(q => {
         const merged = applyOverride(normalizeQuestion(q));
-        if (merged) base.push(merged);
+        if (merged && !hiddenSrcs.has(merged.sourceId)) base.push(merged);
       });
     });
     const seen = new Set(base.map(q => q.id));
     (state.cloudQuestions || []).forEach(q => {
       const norm = normalizeQuestion(q);
-      if (norm && norm.id && !norm.hidden && !seen.has(norm.id)) {
+      if (norm && norm.id && !norm.hidden && !hiddenSrcs.has(norm.sourceId) && !seen.has(norm.id)) {
         base.push(norm);
         seen.add(norm.id);
       }
     });
-    const extra = (state.importedQuestions || []).map(normalizeQuestion).filter(q => !seen.has(q.id));
+    const extra = (state.importedQuestions || []).map(normalizeQuestion).filter(q => !seen.has(q.id) && !hiddenSrcs.has(q.sourceId));
     return [...base, ...extra];
   }
 
@@ -529,18 +530,46 @@ window.Yokdil.Store = (function () {
     notify();
   }
 
+  function startCustomMission() {
+    const m = window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.customMission;
+    if (!m || !m.active) return startDailyLesson();
+    const all = getAllQuestions();
+    const pool = all.filter(q => {
+      if (m.sourceId && m.sourceId !== "Tümü" && q.sourceId !== m.sourceId) return false;
+      if (m.category && m.category !== "Tümü" && q.category !== m.category) return false;
+      return true;
+    });
+    const unseen = pool.filter(q => !state.answers[q.id]?.revealed);
+    const lim = Math.max(1, Math.min(40, Number(m.count) || 8));
+    const chosen = (unseen.length >= lim ? unseen : [...unseen, ...pool.filter(q => state.answers[q.id]?.revealed)]).slice(0, lim);
+    if (!chosen.length) return startDailyLesson();
+    state.customSessionIds = chosen.map(q => q.id);
+    state.customSessionTitle = m.title || "Basem'in Görevi";
+    state.examMode = false;
+    state.currentIndex = 0;
+    state.page = "solve";
+    state.mobileTab = "solve";
+    state.qOpenedAt = Date.now();
+    feedback("click");
+    notify();
+    if (window.Yokdil.Cloud && window.Yokdil.Cloud.pingPresence) window.Yokdil.Cloud.pingPresence();
+  }
+
   // 2-Stage Progressive Hint: Level 1 = Bağlam Işığı + Clue, Level 2 = 50/50 Auto-Eliminate 2 distractors
   function advanceClue(qid) {
     if (state.answers[qid]?.revealed) return 0;
     const cur = state.clueLevel[qid] || 0;
+    const q = getAllQuestions().find(x => x.id === qid);
     if (cur === 0) {
       state.clueLevel[qid] = 1;
       feedback("click");
+      if (window.Yokdil.Cloud && window.Yokdil.Cloud.logEvent) {
+        window.Yokdil.Cloud.logEvent({ type: "clue", qid, qLabel: q ? `${q.sourceLabel} · Soru ${q.num}` : qid, category: q?.category, detail: "Bağlam Işığı (1/2) açtı" });
+      }
       notify();
       return 1;
     }
     if (cur === 1) {
-      const q = getAllQuestions().find(x => x.id === qid);
       if (q) {
         const wrongs = ["A", "B", "C", "D", "E"].filter(k => k !== q.answer && q.options[k] !== undefined);
         const existing = new Set(state.eliminated[qid] || []);
@@ -553,6 +582,9 @@ window.Yokdil.Store = (function () {
       state.clueLevel[qid] = 2;
       feedback("strike");
       save();
+      if (window.Yokdil.Cloud && window.Yokdil.Cloud.logEvent) {
+        window.Yokdil.Cloud.logEvent({ type: "clue", qid, qLabel: q ? `${q.sourceLabel} · Soru ${q.num}` : qid, category: q?.category, detail: "50/50 (2/2) kullandı" });
+      }
       notify();
       return 2;
     }
@@ -564,10 +596,14 @@ window.Yokdil.Store = (function () {
   function revealAnswer(qid) {
     if (state.answers[qid]?.revealed) return;
     startTimerIfNeeded();
-    state.answers[qid] = { chosen: null, revealed: true, status: "peek" };
+    const q = getAllQuestions().find(x => x.id === qid);
+    state.answers[qid] = { chosen: null, revealed: true, status: "peek", updatedAt: Date.now() };
     delete state.gapToggled[qid];
     feedback("click");
     save();
+    if (window.Yokdil.Cloud && window.Yokdil.Cloud.logEvent) {
+      window.Yokdil.Cloud.logEvent({ type: "answer", qid, qLabel: q ? `${q.sourceLabel} · Soru ${q.num}` : qid, category: q?.category, correct: q?.answer, status: "peek", detail: "Cevaba bakıp geçti" });
+    }
     notify();
   }
 
@@ -586,10 +622,15 @@ window.Yokdil.Store = (function () {
   function toggleBookmark(qid) {
     if (state.bookmarks[qid]) delete state.bookmarks[qid];
     else state.bookmarks[qid] = true;
+    const on = Boolean(state.bookmarks[qid]);
     feedback("click");
     save();
+    if (on && window.Yokdil.Cloud && window.Yokdil.Cloud.logEvent) {
+      const q = getAllQuestions().find(x => x.id === qid);
+      window.Yokdil.Cloud.logEvent({ type: "bookmark", qid, qLabel: q ? `${q.sourceLabel} · Soru ${q.num}` : qid, detail: "★ İşaretliler'e ekledi" });
+    }
     notify();
-    return Boolean(state.bookmarks[qid]);
+    return on;
   }
 
   function saveNote(qid, text) {
@@ -648,6 +689,7 @@ window.Yokdil.Store = (function () {
     state.qOpenedAt = Date.now();
     feedback("click");
     notify();
+    if (window.Yokdil.Cloud && window.Yokdil.Cloud.pingPresence) window.Yokdil.Cloud.pingPresence();
   }
 
   function goHome() {
@@ -656,6 +698,7 @@ window.Yokdil.Store = (function () {
     state.scratchOn = false;
     feedback("click");
     notify();
+    if (window.Yokdil.Cloud && window.Yokdil.Cloud.pingPresence) window.Yokdil.Cloud.pingPresence();
   }
 
   function navigate(dir) {
@@ -666,12 +709,14 @@ window.Yokdil.Store = (function () {
       state.qOpenedAt = Date.now();
       feedback("click");
       notify();
+      if (window.Yokdil.Cloud && window.Yokdil.Cloud.pingPresence) window.Yokdil.Cloud.pingPresence();
     } else if (dir === "prev" && state.currentIndex > 0) {
       state.slideDir = "slide-prev";
       state.currentIndex--;
       state.qOpenedAt = Date.now();
       feedback("click");
       notify();
+      if (window.Yokdil.Cloud && window.Yokdil.Cloud.pingPresence) window.Yokdil.Cloud.pingPresence();
     }
   }
 
@@ -683,6 +728,7 @@ window.Yokdil.Store = (function () {
     state.qOpenedAt = Date.now();
     feedback("click");
     notify();
+    if (window.Yokdil.Cloud && window.Yokdil.Cloud.pingPresence) window.Yokdil.Cloud.pingPresence();
   }
 
   function retryQuestion(qid) {
@@ -767,7 +813,7 @@ window.Yokdil.Store = (function () {
     getAllQuestions, getSources, getCategoriesForActiveSource, getFilteredQuestions,
     getStats, getLast7Days, getTodayCount, getWeakestCategory, formatTime,
     toggleTimer, feedback, selectOption, finishExamMode, startMiniExam, exitExamMode,
-    startDailyLesson, startWeakestDrill, advanceClue, revealAnswer, toggleEliminate,
+    startDailyLesson, startWeakestDrill, startCustomMission, advanceClue, revealAnswer, toggleEliminate,
     toggleBookmark, saveNote, togglePassageHighlight, saveVocabWord, removeVocabWord,
     openSource, goHome, navigate, jumpTo, retryQuestion, retryWrongs, resetFiltered,
     addImportedQuestions, clearImported
