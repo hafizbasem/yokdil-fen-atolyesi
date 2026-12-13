@@ -15,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <!-- v3 Master Stylesheets (3 Completely Independent Device Shells) -->
-  <link rel="stylesheet" href="css/tokens.css?v=3.0" />
-  <link rel="stylesheet" href="css/shared.css?v=3.0" />
-  <link rel="stylesheet" href="css/desktop.css?v=3.0" />
-  <link rel="stylesheet" href="css/tablet.css?v=3.0" />
-  <link rel="stylesheet" href="css/mobile.css?v=3.0" />
+  <!-- v4 Live Cloud Stylesheets (3 Completely Independent Device Shells) -->
+  <link rel="stylesheet" href="css/tokens.css?v=4.0" />
+  <link rel="stylesheet" href="css/shared.css?v=4.0" />
+  <link rel="stylesheet" href="css/desktop.css?v=4.0" />
+  <link rel="stylesheet" href="css/tablet.css?v=4.0" />
+  <link rel="stylesheet" href="css/mobile.css?v=4.0" />
 </head>
 <body>
   <div id="appRoot" aria-live="polite"></div>
@@ -61,19 +61,20 @@
   <script defer src="js/data/pdf-importer.js?v=3.0"></script>
 
   <!-- Core Engines -->
-  <script defer src="js/core/haptics.js?v=3.0"></script>
-  <script defer src="js/core/sync.js?v=3.0"></script>
-  <script defer src="js/core/scratchpad.js?v=3.0"></script>
-  <script defer src="js/core/store.js?v=3.0"></script>
-  <script defer src="js/core/gestures.js?v=3.0"></script>
-  <script defer src="js/core/render-parts.js?v=3.0"></script>
+  <script type="module" src="js/core/firebase-cloud.js?v=4.0"></script>
+  <script defer src="js/core/haptics.js?v=4.0"></script>
+  <script defer src="js/core/sync.js?v=4.0"></script>
+  <script defer src="js/core/scratchpad.js?v=4.0"></script>
+  <script defer src="js/core/store.js?v=4.0"></script>
+  <script defer src="js/core/gestures.js?v=4.0"></script>
+  <script defer src="js/core/render-parts.js?v=4.0"></script>
 
   <!-- 3 Completely Independent Device Views -->
-  <script defer src="js/views/mobileView.js?v=3.0"></script>
-  <script defer src="js/views/tabletView.js?v=3.0"></script>
-  <script defer src="js/views/desktopView.js?v=3.0"></script>
+  <script defer src="js/views/mobileView.js?v=4.0"></script>
+  <script defer src="js/views/tabletView.js?v=4.0"></script>
+  <script defer src="js/views/desktopView.js?v=4.0"></script>
 
   <!-- App Orchestrator -->
-  <script defer src="js/app.js?v=3.0"></script>
+  <script defer src="js/app.js?v=4.0"></script>
 </body>
 </html>

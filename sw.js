@@ -1,5 +1,5 @@
 /* Ahsen · YÖKDİL Fen Atölyesi — Network-First (Data) + SWR (Assets) Service Worker */
-const APP_VERSION = "v3.20261211.2353";
+const APP_VERSION = "v4.0.0";
 const CACHE_NAME = `ahsen-yokdil-${APP_VERSION}`;
 
 const CORE_ASSETS = [
@@ -23,6 +23,7 @@ const CORE_ASSETS = [
   "./js/data/sets/fen-core.js",
   "./js/data/sets/fen-reading.js",
   "./js/data/pdf-importer.js",
+  "./js/core/firebase-cloud.js",
   "./js/core/haptics.js",
   "./js/core/sync.js",
   "./js/core/scratchpad.js",
@@ -52,7 +53,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data === "SKIP_WAITING") self.skipWaiting();
+  if (event.data === "SKIP_WAITING" || (event.data && event.data.type === "SKIP_WAITING")) self.skipWaiting();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -60,6 +61,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("/admin.html") || url.pathname.endsWith("/js/admin.js")) return;
 
   // Network-First for HTML & data files so Basem's daily notes and new questions appear immediately when online
   const isDataOrHtml =

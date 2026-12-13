@@ -850,4 +850,15 @@
   renderApp();
   checkIncomingSync();
 
+  // ---- Silent Real-Time Cloud Sync (Ahsen sees zero developer UI) ----
+  function bootCloud() {
+    if (!window.Yokdil.Cloud || window.Yokdil._cloudBooted) return;
+    window.Yokdil._cloudBooted = true;
+    window.Yokdil.Cloud.startStudentSync(Store, {
+      onLiveNote: (title) => showToast(`${title} güncellendi ✨`)
+    });
+  }
+  if (window.Yokdil.Cloud) bootCloud();
+  else window.addEventListener("yokdil:cloud-ready", bootCloud, { once: true });
+
 })();

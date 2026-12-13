@@ -1,0 +1,518 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model — ahsen-yokdil-fen (Single-Student YÖKDİL App)
+    // ===============================================================
+    //
+    // Admin Authority:
+    //   - Verified Google Sign-In with email 'hafizbasem@gmail.com'
+    //     and email_verified == true.
+    //
+    // Student Authority:
+    //   - Silent Firebase Anonymous Auth (request.auth != null) shared
+    //     across Ahsen's Android phone and Android tablet.
+    //
+    // Collection: app_meta/{docId}  (currently doc 'config')
+    //   Read: Public (no PII; live daily note & app settings loaded immediately)
+    //   Write: Admin only
+    //   Fields (all optional):
+    //     - personalNoteTitle: string (<= 200 chars)
+    //     - personalNote: string (<= 4000 chars)
+    //     - noteVersion: string (<= 120 chars)
+    //     - welcomeSubtitle: string (<= 500 chars)
+    //     - whatsNewVersion: string (<= 120 chars)
+    //     - whatsNewText: string (<= 2000 chars)
+    //     - dailyGoal: number (1..200)
+    //     - targetScore: number (0..100)
+    //     - updatedAt: timestamp (reasonable range)
+    //     - updatedBy: string (<= 200 chars; non-PII display label recommended)
+    //
+    // Collection: custom_questions/{qid}
+    //   Read: Public (study question content; no PII)
+    //   Write: Admin only
+    //   Required Fields:
+    //     - stem: string (1..4000 chars)
+    //     - options: map with exact keys A, B, C, D, E (each string 1..1500 chars)
+    //     - answer: string in ['A', 'B', 'C', 'D', 'E']
+    //     - category: string (1..120 chars)
+    //   Optional Fields:
+    //     - id, sourceId, sourceUrlLabel, examCode, grammarTopic: string (<= 120 chars)
+    //     - sourceLabel, exam, createdBy, updatedBy: string (<= 200 chars)
+    //     - sourceType: string (<= 100 chars)
+    //     - sourceUrl: string (empty or http/https URL <= 500 chars)
+    //     - num: number (0..500), clozeBlank: number (0..50)
+    //     - instruction: string (<= 1000 chars)
+    //     - passage: string (<= 15000 chars)
+    //     - clue: string (<= 2000 chars)
+    //     - hint, turkishTranslation: string (<= 4000 chars)
+    //     - optionReasons: map (keys subset of A..E, each string <= 2000 chars)
+    //     - highlightClues: list (<= 30 items)
+    //     - hidden: bool
+    //     - createdAt: timestamp (immutable once set), updatedAt: timestamp
+    //
+    // Collection: question_overrides/{qid}
+    //   Read: Public (live edits/hide flags for built-in questions; no PII)
+    //   Write: Admin only
+    //   Fields (all optional):
+    //     - id, category, grammarTopic: string (<= 120 chars)
+    //     - hidden: bool
+    //     - stem: string (1..4000 chars)
+    //     - passage: string (<= 15000 chars)
+    //     - instruction: string (<= 1000 chars)
+    //     - options: map (keys subset of A..E, each string 1..1500 chars)
+    //     - answer: string in ['A', 'B', 'C', 'D', 'E']
+    //     - clue: string (<= 2000 chars)
+    //     - hint, turkishTranslation: string (<= 4000 chars)
+    //     - optionReasons: map (keys subset of A..E, each string <= 2000 chars)
+    //     - highlightClues: list (<= 30 items)
+    //     - sourceLabel, updatedBy: string (<= 200 chars)
+    //     - sourceUrl: string (empty or http/https URL <= 500 chars)
+    //     - updatedAt: timestamp
+    //
+    // Collection: ahsen_study/{docId}  (only docId == 'main' is accessible)
+    //   Read: Authenticated (docId == 'main')
+    //   Create/Update: docId == 'main' && (Admin || Authenticated with valid schema + anti-vandalism)
+    //   Delete: Admin only
+    //   Fields (all optional, strictly whitelisted):
+    //     - answers, eliminated, bookmarks, notes, highlights, mistakeBox: map (<= 5000 keys)
+    //     - dailyCounts: map (<= 1500 keys)
+    //     - catTimes: map (<= 100 keys)
+    //     - presence: map (<= 20 keys)
+    //     - vocabDeck: list (<= 600 items)
+    //     - seenNoteVersion, seenWhatsNew, theme, fontScale: string (<= 120 chars)
+    //     - autoNext, soundOn, hapticsOn, tabletFlip: bool
+    //     - elapsedSec: number (0..100000000)
+    //     - updatedAt: timestamp
+    //
+    // Collection: ahsen_events/{eventId}
+    //   Read: Admin only (strictly private activity log)
+    //   Create: Authenticated (append-only, strict schema & bounds)
+    //   Update/Delete: Admin only (update validates schema & preserves createdAt)
+    //   Required Fields:
+    //     - type: string in ['answer','clue','vocab','note','bookmark','exam_finish','session_start','reset']
+    //     - device: string (1..40 chars)
+    //   Optional Fields:
+    //     - qid, qLabel, category, chosen, status, detail: string (<= 500 chars) or null
+    //     - correct: bool or string (<= 10 chars) or null
+    //     - secSpent: number (0..86400) or null
+    //     - createdAt: timestamp (immutable once set)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+             request.auth.token.email == 'hafizbasem@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function immutableFieldUnchanged(field) {
+      return !(field in resource.data) ||
+             ((field in request.resource.data) &&
+              request.resource.data[field] == resource.data[field]);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidNullableString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNonEmptyString(data, field, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= 1 &&
+              data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalUrl(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() <= maxLen &&
+              (data[field] == '' || isValidUrl(data[field])));
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             (data[field] is number &&
+              data[field] >= minVal &&
+              data[field] <= maxVal);
+    }
+
+    function isValidNullableNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is number &&
+              data[field] >= minVal &&
+              data[field] <= maxVal);
+    }
+
+    function isValidOptionalMap(data, field, maxKeys) {
+      return !(field in data) ||
+             (data[field] is map && data[field].size() <= maxKeys);
+    }
+
+    function isValidNullableList(data, field, maxItems) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is list && data[field].size() <= maxItems);
+    }
+
+    function isReasonableTimestamp(val) {
+      return val is timestamp &&
+             val >= timestamp.date(2025, 1, 1) &&
+             val <= request.time + duration.value(5, 'm');
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || isReasonableTimestamp(data[field]);
+    }
+
+    function isValidAnswerChoice(val) {
+      return val is string && val in ['A', 'B', 'C', 'D', 'E'];
+    }
+
+    function isValidOptionsMap(opts) {
+      return opts is map &&
+             opts.keys().hasAll(['A', 'B', 'C', 'D', 'E']) &&
+             opts.keys().hasOnly(['A', 'B', 'C', 'D', 'E']) &&
+             opts.A is string && opts.A.size() >= 1 && opts.A.size() <= 1500 &&
+             opts.B is string && opts.B.size() >= 1 && opts.B.size() <= 1500 &&
+             opts.C is string && opts.C.size() >= 1 && opts.C.size() <= 1500 &&
+             opts.D is string && opts.D.size() >= 1 && opts.D.size() <= 1500 &&
+             opts.E is string && opts.E.size() >= 1 && opts.E.size() <= 1500;
+    }
+
+    function isValidPartialOptionsMap(opts) {
+      return opts is map &&
+             opts.keys().hasOnly(['A', 'B', 'C', 'D', 'E']) &&
+             (!('A' in opts) || (opts.A is string && opts.A.size() >= 1 && opts.A.size() <= 1500)) &&
+             (!('B' in opts) || (opts.B is string && opts.B.size() >= 1 && opts.B.size() <= 1500)) &&
+             (!('C' in opts) || (opts.C is string && opts.C.size() >= 1 && opts.C.size() <= 1500)) &&
+             (!('D' in opts) || (opts.D is string && opts.D.size() >= 1 && opts.D.size() <= 1500)) &&
+             (!('E' in opts) || (opts.E is string && opts.E.size() >= 1 && opts.E.size() <= 1500));
+    }
+
+    function isValidOptionalOptionReasons(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is map &&
+              data[field].keys().hasOnly(['A', 'B', 'C', 'D', 'E']) &&
+              (!('A' in data[field]) || (data[field].A is string && data[field].A.size() <= 2000)) &&
+              (!('B' in data[field]) || (data[field].B is string && data[field].B.size() <= 2000)) &&
+              (!('C' in data[field]) || (data[field].C is string && data[field].C.size() <= 2000)) &&
+              (!('D' in data[field]) || (data[field].D is string && data[field].D.size() <= 2000)) &&
+              (!('E' in data[field]) || (data[field].E is string && data[field].E.size() <= 2000)));
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidAppMeta(data) {
+      return hasOnlyAllowedFields(data, [
+               'personalNoteTitle',
+               'personalNote',
+               'noteVersion',
+               'welcomeSubtitle',
+               'whatsNewVersion',
+               'whatsNewText',
+               'dailyGoal',
+               'targetScore',
+               'updatedAt',
+               'updatedBy'
+             ]) &&
+             isValidNullableString(data, 'personalNoteTitle', 200) &&
+             isValidNullableString(data, 'personalNote', 4000) &&
+             isValidNullableString(data, 'noteVersion', 120) &&
+             isValidNullableString(data, 'welcomeSubtitle', 500) &&
+             isValidNullableString(data, 'whatsNewVersion', 120) &&
+             isValidNullableString(data, 'whatsNewText', 2000) &&
+             isValidOptionalNumber(data, 'dailyGoal', 1, 200) &&
+             isValidOptionalNumber(data, 'targetScore', 0, 100) &&
+             isValidOptionalTimestamp(data, 'updatedAt') &&
+             isValidNullableString(data, 'updatedBy', 200);
+    }
+
+    function isValidCustomQuestion(data) {
+      return hasOnlyAllowedFields(data, [
+               'id',
+               'sourceId',
+               'sourceLabel',
+               'sourceType',
+               'sourceUrl',
+               'sourceUrlLabel',
+               'exam',
+               'examCode',
+               'num',
+               'clozeBlank',
+               'category',
+               'instruction',
+               'passage',
+               'stem',
+               'options',
+               'answer',
+               'clue',
+               'hint',
+               'optionReasons',
+               'highlightClues',
+               'turkishTranslation',
+               'grammarTopic',
+               'hidden',
+               'createdAt',
+               'updatedAt',
+               'createdBy',
+               'updatedBy'
+             ]) &&
+             hasRequiredFields(data, ['stem', 'options', 'answer', 'category']) &&
+             data.stem is string && data.stem.size() >= 1 && data.stem.size() <= 4000 &&
+             isValidOptionsMap(data.options) &&
+             isValidAnswerChoice(data.answer) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 120 &&
+             isValidNullableString(data, 'id', 120) &&
+             isValidNullableString(data, 'sourceId', 120) &&
+             isValidNullableString(data, 'sourceLabel', 200) &&
+             isValidNullableString(data, 'sourceType', 100) &&
+             isValidOptionalUrl(data, 'sourceUrl', 500) &&
+             isValidNullableString(data, 'sourceUrlLabel', 120) &&
+             isValidNullableString(data, 'exam', 200) &&
+             isValidNullableString(data, 'examCode', 120) &&
+             isValidNullableNumber(data, 'num', 0, 500) &&
+             isValidNullableNumber(data, 'clozeBlank', 0, 50) &&
+             isValidNullableString(data, 'instruction', 1000) &&
+             isValidNullableString(data, 'passage', 15000) &&
+             isValidNullableString(data, 'clue', 2000) &&
+             isValidNullableString(data, 'hint', 4000) &&
+             isValidOptionalOptionReasons(data, 'optionReasons') &&
+             isValidNullableList(data, 'highlightClues', 30) &&
+             isValidNullableString(data, 'turkishTranslation', 4000) &&
+             isValidNullableString(data, 'grammarTopic', 120) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt') &&
+             isValidNullableString(data, 'createdBy', 200) &&
+             isValidNullableString(data, 'updatedBy', 200);
+    }
+
+    function isValidQuestionOverride(data) {
+      return hasOnlyAllowedFields(data, [
+               'id',
+               'hidden',
+               'stem',
+               'passage',
+               'instruction',
+               'category',
+               'options',
+               'answer',
+               'clue',
+               'hint',
+               'optionReasons',
+               'highlightClues',
+               'turkishTranslation',
+               'grammarTopic',
+               'sourceLabel',
+               'sourceUrl',
+               'updatedAt',
+               'updatedBy'
+             ]) &&
+             isValidNullableString(data, 'id', 120) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalNonEmptyString(data, 'stem', 4000) &&
+             isValidNullableString(data, 'passage', 15000) &&
+             isValidNullableString(data, 'instruction', 1000) &&
+             isValidOptionalNonEmptyString(data, 'category', 120) &&
+             (!('options' in data) || isValidPartialOptionsMap(data.options)) &&
+             (!('answer' in data) || isValidAnswerChoice(data.answer)) &&
+             isValidNullableString(data, 'clue', 2000) &&
+             isValidNullableString(data, 'hint', 4000) &&
+             isValidOptionalOptionReasons(data, 'optionReasons') &&
+             isValidNullableList(data, 'highlightClues', 30) &&
+             isValidNullableString(data, 'turkishTranslation', 4000) &&
+             isValidNullableString(data, 'grammarTopic', 120) &&
+             isValidNullableString(data, 'sourceLabel', 200) &&
+             isValidOptionalUrl(data, 'sourceUrl', 500) &&
+             isValidOptionalTimestamp(data, 'updatedAt') &&
+             isValidNullableString(data, 'updatedBy', 200);
+    }
+
+    function isValidAhsenStudySchema(data) {
+      return hasOnlyAllowedFields(data, [
+               'answers',
+               'eliminated',
+               'bookmarks',
+               'notes',
+               'highlights',
+               'mistakeBox',
+               'vocabDeck',
+               'dailyCounts',
+               'catTimes',
+               'seenNoteVersion',
+               'seenWhatsNew',
+               'theme',
+               'fontScale',
+               'autoNext',
+               'soundOn',
+               'hapticsOn',
+               'tabletFlip',
+               'elapsedSec',
+               'presence',
+               'updatedAt'
+             ]) &&
+             isValidOptionalMap(data, 'answers', 5000) &&
+             isValidOptionalMap(data, 'eliminated', 5000) &&
+             isValidOptionalMap(data, 'bookmarks', 5000) &&
+             isValidOptionalMap(data, 'notes', 5000) &&
+             isValidOptionalMap(data, 'highlights', 5000) &&
+             isValidOptionalMap(data, 'mistakeBox', 5000) &&
+             isValidOptionalMap(data, 'dailyCounts', 1500) &&
+             isValidOptionalMap(data, 'catTimes', 100) &&
+             isValidOptionalMap(data, 'presence', 20) &&
+             (!('vocabDeck' in data) || (data.vocabDeck is list && data.vocabDeck.size() <= 600)) &&
+             isValidNullableString(data, 'seenNoteVersion', 120) &&
+             isValidNullableString(data, 'seenWhatsNew', 120) &&
+             isValidNullableString(data, 'theme', 120) &&
+             isValidNullableString(data, 'fontScale', 120) &&
+             isValidOptionalBool(data, 'autoNext') &&
+             isValidOptionalBool(data, 'soundOn') &&
+             isValidOptionalBool(data, 'hapticsOn') &&
+             isValidOptionalBool(data, 'tabletFlip') &&
+             isValidOptionalNumber(data, 'elapsedSec', 0, 100000000) &&
+             isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // Anti-vandalism guardrail: a non-admin cannot wipe an existing non-empty
+    // answers map down to empty or omit/delete the answers field.
+    function preservesNonEmptyAnswers() {
+      return !('answers' in resource.data &&
+               resource.data.answers is map &&
+               resource.data.answers.size() > 0) ||
+             ('answers' in request.resource.data &&
+              request.resource.data.answers is map &&
+              request.resource.data.answers.size() > 0);
+    }
+
+    function isValidAhsenEvent(data) {
+      return hasOnlyAllowedFields(data, [
+               'type',
+               'qid',
+               'qLabel',
+               'category',
+               'chosen',
+               'correct',
+               'status',
+               'detail',
+               'device',
+               'secSpent',
+               'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['type', 'device']) &&
+             data.type is string &&
+             data.type in ['answer', 'clue', 'vocab', 'note', 'bookmark', 'exam_finish', 'session_start', 'reset'] &&
+             data.device is string &&
+             data.device.size() >= 1 &&
+             data.device.size() <= 40 &&
+             isValidNullableString(data, 'qid', 500) &&
+             isValidNullableString(data, 'qLabel', 500) &&
+             isValidNullableString(data, 'category', 500) &&
+             isValidNullableString(data, 'chosen', 500) &&
+             (!('correct' in data) ||
+              data.correct == null ||
+              data.correct is bool ||
+              (data.correct is string && data.correct.size() <= 10)) &&
+             isValidNullableString(data, 'status', 500) &&
+             isValidNullableString(data, 'detail', 500) &&
+             isValidNullableNumber(data, 'secSpent', 0, 86400) &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Live app metadata (daily note, goals, welcome subtitle, whatsNew).
+    // Publicly readable so Ahsen's app loads content immediately; Admin-only writes.
+    match /app_meta/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidAppMeta(request.resource.data);
+      allow update: if isAdmin() && isValidAppMeta(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Live custom / PDF-imported questions managed by Admin.
+    match /custom_questions/{qid} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidCustomQuestion(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidCustomQuestion(request.resource.data) &&
+                       immutableFieldUnchanged('createdAt');
+      allow delete: if isAdmin();
+    }
+
+    // Live overrides, edits, and hide flags for built-in questions managed by Admin.
+    match /question_overrides/{qid} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidQuestionOverride(request.resource.data);
+      allow update: if isAdmin() && isValidQuestionOverride(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Ahsen's real-time synced study progress (single document: 'main').
+    // Authenticated via silent Firebase Anonymous Auth across phone & tablet.
+    match /ahsen_study/{docId} {
+      allow read: if docId == 'main' && isAuthenticated();
+      allow create: if docId == 'main' &&
+                       isAuthenticated() &&
+                       isValidAhsenStudySchema(request.resource.data);
+      allow update: if docId == 'main' &&
+                       isValidAhsenStudySchema(request.resource.data) &&
+                       (isAdmin() || (isAuthenticated() && preservesNonEmptyAnswers()));
+      allow delete: if isAdmin();
+    }
+
+    // Real-time append-only activity log of Ahsen's study actions.
+    // Strictly Admin-only read; authenticated append-only create; Admin-only update/delete.
+    match /ahsen_events/{eventId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() && isValidAhsenEvent(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidAhsenEvent(request.resource.data) &&
+                       immutableFieldUnchanged('createdAt');
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Default Deny Everything Else
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

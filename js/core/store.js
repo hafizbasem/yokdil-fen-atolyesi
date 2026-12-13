@@ -13,7 +13,9 @@ window.Yokdil.Store = (function () {
 
   const state = {
     importedQuestions: [],
-    answers: {},           // { [qId]: { chosen, revealed, status: 'ok'|'err'|'peek' } }
+    cloudQuestions: [],    // Live questions pushed by Basem from Firestore
+    cloudOverrides: {},    // Live edits / hide flags for built-in questions
+    answers: {},           // { [qId]: { chosen, revealed, status: 'ok'|'err'|'peek', updatedAt } }
     eliminated: {},        // { [qId]: ['A','D'] }
     clueLevel: {},         // { [qId]: 0 | 1 (spotlight+clue) | 2 (+50/50 eliminate) }
     allReasonsOpen: {},    // { [qId]: true }
@@ -117,8 +119,25 @@ window.Yokdil.Store = (function () {
     };
   }
 
-  function save() {
+  function saveLocalOnly() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(exportFullSnapshot())); } catch (e) {}
+  }
+
+  function save() {
+    saveLocalOnly();
+    if (window.Yokdil.Cloud && typeof window.Yokdil.Cloud.schedulePush === "function") {
+      window.Yokdil.Cloud.schedulePush(false);
+    }
+  }
+
+  function setCloudQuestions(list) {
+    state.cloudQuestions = Array.isArray(list) ? list : [];
+    notify();
+  }
+
+  function setCloudOverrides(map) {
+    state.cloudOverrides = map && typeof map === "object" ? map : {};
+    notify();
   }
 
   function resolveDevice() {
@@ -145,9 +164,34 @@ window.Yokdil.Store = (function () {
 
   function getAllQuestions() {
     const sets = window.Yokdil.QUESTION_SETS || [];
+    const overrides = state.cloudOverrides || {};
+    const applyOverride = (q) => {
+      const ov = overrides[q.id];
+      if (!ov) return q;
+      if (ov.hidden) return null;
+      return {
+        ...q,
+        ...ov,
+        options: ov.options ? { ...q.options, ...ov.options } : q.options,
+        optionReasons: ov.optionReasons ? { ...(q.optionReasons || {}), ...ov.optionReasons } : q.optionReasons
+      };
+    };
+
     const base = [];
-    sets.forEach(arr => { if (Array.isArray(arr)) arr.forEach(q => base.push(normalizeQuestion(q))); });
+    sets.forEach(arr => {
+      if (Array.isArray(arr)) arr.forEach(q => {
+        const merged = applyOverride(normalizeQuestion(q));
+        if (merged) base.push(merged);
+      });
+    });
     const seen = new Set(base.map(q => q.id));
+    (state.cloudQuestions || []).forEach(q => {
+      const norm = normalizeQuestion(q);
+      if (norm && norm.id && !norm.hidden && !seen.has(norm.id)) {
+        base.push(norm);
+        seen.add(norm.id);
+      }
+    });
     const extra = (state.importedQuestions || []).map(normalizeQuestion).filter(q => !seen.has(q.id));
     return [...base, ...extra];
   }
@@ -338,7 +382,8 @@ window.Yokdil.Store = (function () {
 
     if (state.answers[qid]?.revealed) return null;
     const isOk = opt === q.answer;
-    state.answers[qid] = { chosen: opt, revealed: true, status: isOk ? "ok" : "err" };
+    const secSpent = Math.min(300, Math.max(1, Math.round((Date.now() - state.qOpenedAt) / 1000)));
+    state.answers[qid] = { chosen: opt, revealed: true, status: isOk ? "ok" : "err", updatedAt: Date.now() };
     delete state.gapToggled[qid];
     recordSolveTime(q.category);
 
@@ -353,6 +398,18 @@ window.Yokdil.Store = (function () {
     const hitGoal = bumpTodayCount();
     feedback(hitGoal ? "goal" : (isOk ? "ok" : "err"));
     save();
+    if (window.Yokdil.Cloud && typeof window.Yokdil.Cloud.logEvent === "function") {
+      window.Yokdil.Cloud.logEvent({
+        type: "answer",
+        qid: q.id,
+        qLabel: `${q.sourceLabel || q.examCode || ""} · Soru ${q.num}`,
+        category: q.category,
+        chosen: opt,
+        correct: q.answer,
+        status: isOk ? "ok" : "err",
+        secSpent
+      });
+    }
     notify();
 
     if (state.autoNext && state.mode === "focus" && state.page === "solve") {
@@ -373,15 +430,23 @@ window.Yokdil.Store = (function () {
 
   function finishExamMode() {
     const list = getFilteredQuestions();
+    let okCount = 0;
     list.forEach(q => {
       const chosen = state.examChoices[q.id] || null;
       const status = chosen ? (chosen === q.answer ? "ok" : "err") : "peek";
-      state.answers[q.id] = { chosen, revealed: true, status };
+      if (status === "ok") okCount++;
+      state.answers[q.id] = { chosen, revealed: true, status, updatedAt: Date.now() };
       if (status === "err") state.mistakeBox[q.id] = 2;
     });
     state.examFinished = true;
     feedback("goal");
     save();
+    if (window.Yokdil.Cloud && typeof window.Yokdil.Cloud.logEvent === "function") {
+      window.Yokdil.Cloud.logEvent({
+        type: "exam_finish",
+        detail: `Mini Deneme bitti: ${okCount}/${list.length} doğru`
+      });
+    }
     notify();
   }
 
@@ -532,6 +597,9 @@ window.Yokdil.Store = (function () {
     if (!clean) delete state.notes[qid];
     else state.notes[qid] = clean;
     save();
+    if (clean && window.Yokdil.Cloud && typeof window.Yokdil.Cloud.logEvent === "function") {
+      window.Yokdil.Cloud.logEvent({ type: "note", qid, detail: clean.slice(0, 180) });
+    }
   }
 
   function togglePassageHighlight(qid, wordIdx) {
@@ -552,6 +620,9 @@ window.Yokdil.Store = (function () {
       state.vocabDeck.unshift({ en, tr, pos: pos || "", savedAt: Date.now() });
       feedback("ok");
       save();
+      if (window.Yokdil.Cloud && typeof window.Yokdil.Cloud.logEvent === "function") {
+        window.Yokdil.Cloud.logEvent({ type: "vocab", detail: `${en} — ${tr}` });
+      }
       notify();
       return true;
     }
@@ -692,7 +763,7 @@ window.Yokdil.Store = (function () {
   }
 
   return {
-    state, load, save, exportFullSnapshot, subscribe, notify, resolveDevice,
+    state, load, save, saveLocalOnly, setCloudQuestions, setCloudOverrides, exportFullSnapshot, subscribe, notify, resolveDevice,
     getAllQuestions, getSources, getCategoriesForActiveSource, getFilteredQuestions,
     getStats, getLast7Days, getTodayCount, getWeakestCategory, formatTime,
     toggleTimer, feedback, selectOption, finishExamMode, startMiniExam, exitExamMode,

@@ -1,545 +1,985 @@
 (function () {
-  const Y = window.Yokdil;
-  const CFG = Y.AHSEN_CONFIG;
-  const SRC = CFG.SOURCES || {};
-  const KEYS = { pin: "ahsen_admin_pin_v1", draft: "ahsen_admin_drafts_v1", prog: "ahsen_admin_progress_v1", sess: "ahsen_admin_unlocked" };
   const root = document.getElementById("adminRoot");
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-  // ---------- Veri ----------
-  const SETS = Y.QUESTION_SETS || [];
-  const EXTRA_SET = SETS.length ? SETS[SETS.length - 1] : [];
-  function normQ(q) {
-    const m = SRC[q.sourceId] || {};
-    return { ...q, _srcLabel: m.label || q.sourceLabel || q.sourceId || "?", _srcType: m.type || q.sourceType || "?", _srcUrl: q.sourceUrl || m.url || "" };
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2800);
   }
+
+  function relTime(ms) {
+    if (!ms) return "Henüz yok";
+    const diff = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (diff < 20) return "Az önce";
+    if (diff < 60) return `${diff} sn önce`;
+    if (diff < 3600) return `${Math.floor(diff / 60)} dk önce`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)} sa önce`;
+    return new Date(ms).toLocaleString("tr-TR");
+  }
+
+  function clockTime(ms) {
+    if (!ms) return "--:--";
+    const d = new Date(ms);
+    return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  const state = {
+    authReady: false,
+    authorized: false,
+    user: null,
+    authError: "",
+    connected: false,
+    tab: "live",
+    // Live Firestore streams
+    study: null,
+    events: [],
+    liveConfig: null,
+    customQuestions: [],
+    overrides: {},
+    // UI state
+    f: { src: "", cat: "", flag: "", text: "", limit: 60 },
+    openQ: new Set(),
+    editingQ: null,
+    pdfPreview: []
+  };
+
+  let unsubAll = null;
+
+  function cfgNow() {
+    const base = (window.Yokdil && window.Yokdil.AHSEN_CONFIG) || {};
+    return { ...base, ...(state.liveConfig || {}) };
+  }
+
   function allQuestions() {
-    const base = [];
-    SETS.forEach((arr) => Array.isArray(arr) && arr.forEach((q) => base.push(normQ(q))));
-    const ids = new Set(base.map((q) => q.id));
-    (state.progress && state.progress.importedQuestions || []).forEach((q) => { if (q && q.id && !ids.has(q.id)) base.push(normQ(q)); });
-    return base;
+    const Y = window.Yokdil || {};
+    const SRC = (Y.AHSEN_CONFIG && Y.AHSEN_CONFIG.SOURCES) || {};
+    const norm = (q, isCustom) => {
+      const ov = !isCustom ? (state.overrides[q.id] || null) : null;
+      const merged = ov ? {
+        ...q,
+        ...ov,
+        options: ov.options ? { ...q.options, ...ov.options } : q.options,
+        optionReasons: ov.optionReasons ? { ...(q.optionReasons || {}), ...ov.optionReasons } : q.optionReasons
+      } : q;
+      const meta = SRC[merged.sourceId] || {};
+      return {
+        ...merged,
+        _isCustom: Boolean(isCustom),
+        _hasOverride: Boolean(ov),
+        _hidden: Boolean(merged.hidden),
+        _srcLabel: meta.label || merged.sourceLabel || merged.sourceId || "Canlı Kaynak",
+        _srcType: meta.type || merged.sourceType || "Canlı Eklendi",
+        _srcUrl: merged.sourceUrl || meta.url || ""
+      };
+    };
+
+    const out = [];
+    const seen = new Set();
+    (Y.QUESTION_SETS || []).forEach(arr => {
+      if (Array.isArray(arr)) arr.forEach(q => {
+        if (q && q.id && !seen.has(q.id)) { out.push(norm(q, false)); seen.add(q.id); }
+      });
+    });
+    (state.customQuestions || []).forEach(q => {
+      if (q && q.id && !seen.has(q.id)) { out.push(norm(q, true)); seen.add(q.id); }
+    });
+    return out;
   }
-  function qFlags(q) {
-    const f = [];
-    if (!q.optionReasons) f.push(["Şık açıklaması yok", false]);
-    if (!q.turkishTranslation) f.push(["Türkçe çeviri yok", false]);
-    if (!q.clue) f.push(["İpucu yok", false]);
-    if (!q.highlightClues || !q.highlightClues.length) f.push(["Bağlam ışığı yok", false]);
-    if (!q._srcUrl) f.push(["Kaynak linki yok", true]);
-    return f;
-  }
+
   function validate(qs) {
     const issues = [];
-    const seen = new Map();
-    const G = Y.GLOSSARY || {};
-    qs.forEach((q) => {
-      const tag = `${q._srcLabel} · Soru ${q.num} (${q.id})`;
-      if (seen.has(q.id)) issues.push({ lvl: "err", msg: `Tekrar eden ID: ${q.id}`, id: q.id });
-      seen.set(q.id, 1);
+    const seen = new Set();
+    const G = (window.Yokdil && window.Yokdil.GLOSSARY) || {};
+    qs.forEach(q => {
+      const tag = `${q._srcLabel} · S${q.num || "?"} (${q.id})`;
+      if (seen.has(q.id)) issues.push({ lvl: "err", msg: `Tekrar eden ID: ${q.id}` });
+      seen.add(q.id);
       const keys = Object.keys(q.options || {});
-      if (keys.length !== 5) issues.push({ lvl: "err", msg: `${tag}: ${keys.length} şık var (5 olmalı)`, id: q.id });
-      if (!q.options || q.options[q.answer] === undefined) issues.push({ lvl: "err", msg: `${tag}: doğru cevap (${q.answer}) şıklar arasında yok`, id: q.id });
-      if (!q.stem || q.stem.trim().length < 4) issues.push({ lvl: "err", msg: `${tag}: soru kökü boş/çok kısa`, id: q.id });
-      if (q.category === "Cloze Test" && !q.passage) issues.push({ lvl: "err", msg: `${tag}: Cloze sorusunda parça yok`, id: q.id });
-      if (!q._srcUrl) issues.push({ lvl: "warn", msg: `${tag}: kaynak linki yok`, id: q.id });
-      if (!q.optionReasons) issues.push({ lvl: "warn", msg: `${tag}: "neden yanlış" açıklaması yok`, id: q.id });
-      if (!q.turkishTranslation && q.category !== "Cloze Test" && q.category !== "Okuma Parçası") issues.push({ lvl: "warn", msg: `${tag}: Türkçe çeviri yok`, id: q.id });
+      if (keys.length !== 5) issues.push({ lvl: "err", msg: `${tag}: ${keys.length} şık var (5 olmalı)` });
+      if (!q.options || q.options[q.answer] === undefined) issues.push({ lvl: "err", msg: `${tag}: doğru cevap (${q.answer}) şıklar arasında yok` });
+      if (!q.stem || q.stem.trim().length < 4) issues.push({ lvl: "err", msg: `${tag}: soru kökü çok kısa` });
+      if (!q.optionReasons) issues.push({ lvl: "warn", msg: `${tag}: şık açıklaması yok` });
+      if (!q.turkishTranslation && q.category !== "Cloze Test" && q.category !== "Okuma Parçası") issues.push({ lvl: "warn", msg: `${tag}: Türkçe çeviri yok` });
     });
     Object.entries(G).forEach(([en, v]) => { if (!Array.isArray(v) || !v[0]) issues.push({ lvl: "err", msg: `Sözlük: "${en}" anlamı eksik` }); });
     return issues;
   }
 
-  // ---------- Durum ----------
-  const state = {
-    tab: "overview",
-    f: { src: "", cat: "", flag: "", text: "", limit: 50 },
-    open: new Set(),
-    progress: jget(KEYS.prog, null),
-    drafts: jget(KEYS.draft, []),
-    live: null
-  };
-
-  function toast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg; t.classList.add("show");
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  // ---------- PIN ----------
-  async function hash(s) {
-    try {
-      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ahsen-admin:" + s));
-      return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("");
-    } catch (e) { let h = 5381; for (const c of "ahsen-admin:" + s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return "d" + h; }
-  }
-  function renderGate() {
-    const hasPin = Boolean(localStorage.getItem(KEYS.pin));
-    root.innerHTML = `
-      <div class="ad-gate"><form class="box" id="gateForm">
-        <div class="ad-brand" style="padding:0;">Yönetim Paneli<small>Sadece Basem</small></div>
-        <div class="ad-sub">${hasPin ? "PIN'ini gir." : "İlk kullanım: bu cihaz için bir PIN belirle (en az 4 hane)."}</div>
-        <input class="ad-input full" type="password" inputmode="numeric" id="gatePin" autocomplete="off" placeholder="PIN" autofocus />
-        <button class="btn primary" type="submit">${hasPin ? "Aç" : "PIN'i Kaydet & Aç"}</button>
-        <div id="gateErr" style="color:var(--err); font-size:.8rem;"></div>
-      </form></div>`;
-    document.getElementById("gateForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const v = document.getElementById("gatePin").value;
-      if (v.length < 4) { document.getElementById("gateErr").textContent = "En az 4 karakter."; return; }
-      const h = await hash(v);
-      if (!hasPin) localStorage.setItem(KEYS.pin, h);
-      else if (localStorage.getItem(KEYS.pin) !== h) { document.getElementById("gateErr").textContent = "Yanlış PIN."; return; }
-      sessionStorage.setItem(KEYS.sess, "1");
-      render();
-    };
-  }
-
-  // ---------- İlerleme normalize ----------
-  function normalizeProgress(raw, label) {
-    const out = { label, loadedAt: Date.now(), answers: {}, bookmarks: {}, mistakeBox: {}, vocabDeck: [], dailyCounts: {}, notes: {}, catTimes: {}, elapsedSec: 0, importedQuestions: [] };
-    if (raw && raw.v === 3 && raw.a) { // sync payload
-      const sm = { o: "ok", e: "err", p: "peek" };
-      Object.entries(raw.a).forEach(([id, c]) => { out.answers[id] = { chosen: c[0] === "-" ? null : c[0], status: sm[c[1]] || "peek", revealed: true }; });
-      (raw.b || []).forEach((id) => { out.bookmarks[id] = true; });
-      out.mistakeBox = raw.m || {};
-      out.vocabDeck = (raw.w || []).map(([en, tr, pos]) => ({ en, tr, pos }));
-      out.dailyCounts = raw.d || {};
-      out.notes = raw.n || {};
-    } else { // tam JSON yedek / localStorage
-      ["answers", "bookmarks", "mistakeBox", "dailyCounts", "notes", "catTimes"].forEach((k) => { out[k] = raw[k] || {}; });
-      out.vocabDeck = raw.vocabDeck || [];
-      out.elapsedSec = raw.elapsedSec || 0;
-      out.importedQuestions = raw.importedQuestions || [];
-    }
-    return out;
-  }
-  async function loadFromText(text) {
-    text = text.trim();
-    if (!text) return toast("Boş girdi");
-    try {
-      let raw, label;
-      if (text.startsWith("{")) { raw = JSON.parse(text); label = "JSON yedek"; }
-      else {
-        const m = text.match(/sync=([^\s&]+)/);
-        raw = await Y.Sync.parseSyncToken(m ? m[1] : text);
-        label = "Aktarım linki";
-      }
-      state.progress = normalizeProgress(raw, label);
-      jset(KEYS.prog, state.progress);
-      toast("Ahsen'in verisi yüklendi");
-      state.tab = "progress"; render();
-    } catch (e) { toast("Okunamadı: " + e.message); }
-  }
-
-  // ---------- Görünümler ----------
-  function sourceStats(qs) {
-    const m = new Map();
-    qs.forEach((q) => {
-      const k = q.sourceId;
-      if (!m.has(k)) m.set(k, { id: k, label: q._srcLabel, type: q._srcType, url: q._srcUrl, total: 0, done: 0, ok: 0, err: 0, cats: {} });
-      const e = m.get(k); e.total++; e.cats[q.category] = (e.cats[q.category] || 0) + 1;
-      const r = state.progress && state.progress.answers[q.id];
-      if (r && r.revealed) { e.done++; if (r.status === "ok") e.ok++; else if (r.status === "err") e.err++; }
-    });
-    return [...m.values()];
-  }
-
-  function viewOverview() {
-    const qs = allQuestions();
-    const issues = validate(qs);
-    const errs = issues.filter((i) => i.lvl === "err").length;
-    const warns = issues.filter((i) => i.lvl === "warn").length;
-    const official = qs.filter((q) => q._srcType === "Resmi ÖSYM" || q._srcType === "Çıkmış Soru").length;
-    const withReasons = qs.filter((q) => q.optionReasons).length;
-    const withTr = qs.filter((q) => q.turkishTranslation).length;
-    const catMap = {};
-    qs.forEach((q) => { catMap[q.category] = (catMap[q.category] || 0) + 1; });
-    const ss = sourceStats(qs);
-    return `
-      <div class="ad-top"><div><h1>Genel Bakış</h1><div class="ad-sub">Sürüm ${esc(CFG.appVersion)} · Ahsen'in uygulaması: <a href="index.html" target="_blank">index.html ↗</a></div></div></div>
-      <div class="ad-cards">
-        <div class="ad-card"><div class="n">${qs.length}</div><div class="l">Toplam soru</div></div>
-        <div class="ad-card good"><div class="n">${official}</div><div class="l">Resmi ÖSYM / çıkmış</div></div>
-        <div class="ad-card"><div class="n">${ss.length}</div><div class="l">Kaynak</div></div>
-        <div class="ad-card"><div class="n">${Object.keys(Y.GLOSSARY || {}).length}</div><div class="l">Sözlük kelimesi</div></div>
-        <div class="ad-card"><div class="n">${withReasons}/${qs.length}</div><div class="l">Şık açıklaması olan</div></div>
-        <div class="ad-card"><div class="n">${withTr}/${qs.length}</div><div class="l">Türkçe çevirisi olan</div></div>
-        <div class="ad-card ${errs ? "warn" : "good"}"><div class="n">${errs}</div><div class="l">Hata (kalite kontrol)</div></div>
-        <div class="ad-card"><div class="n">${warns}</div><div class="l">Uyarı</div></div>
-      </div>
-      <div class="ad-grid2">
-        <div class="panel-box"><h2>Kaynaklar</h2>
-          <table class="ad-table"><tr><th>Kaynak</th><th>Tür</th><th>Soru</th><th></th></tr>
-          ${ss.map((s) => `<tr><td>${esc(s.label)}</td><td>${esc(s.type)}</td><td>${s.total}</td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">link ↗</a>` : '<span class="ad-flag bad">link yok</span>'}</td></tr>`).join("")}</table>
-        </div>
-        <div class="panel-box"><h2>Konulara Göre Dağılım</h2>
-          <table class="ad-table">${Object.entries(catMap).map(([c, n]) => `<tr><td>${esc(c)}</td><td style="width:45%"><div class="ad-bar rose"><i style="width:${Math.round((n / qs.length) * 100)}%"></i></div></td><td>${n}</td></tr>`).join("")}</table>
-        </div>
-      </div>
-      <div class="panel-box"><h2>Ahsen'in Verisi</h2>
-        ${state.progress ? `<div class="ad-sub">Yüklü: ${esc(state.progress.label)} · ${new Date(state.progress.loadedAt).toLocaleString("tr-TR")} · ${Object.keys(state.progress.answers).length} cevap. <a href="#" data-tab="progress">Detay →</a></div>`
-          : `<div class="ad-sub">Henüz yüklenmedi. Ahsen uygulamada <strong>📲 QR Aktarım → Linki Paylaş</strong> ile sana gönderirse, <a href="#" data-tab="progress">İlerleme</a> sekmesine yapıştırıp bütün detayı görebilirsin.</div>`}
-      </div>`;
-  }
-
-  function viewQuestions() {
-    const qs = allQuestions();
-    const f = state.f;
-    const cats = [...new Set(qs.map((q) => q.category))];
-    const srcs = [...new Map(qs.map((q) => [q.sourceId, q._srcLabel])).entries()];
-    const text = f.text.toLowerCase();
-    const list = qs.filter((q) => {
-      if (f.src && q.sourceId !== f.src) return false;
-      if (f.cat && q.category !== f.cat) return false;
-      if (f.flag === "reasons" && q.optionReasons) return false;
-      if (f.flag === "tr" && q.turkishTranslation) return false;
-      if (f.flag === "clue" && q.clue) return false;
-      if (f.flag === "wrong") { const r = state.progress && state.progress.answers[q.id]; if (!r || r.status !== "err") return false; }
-      if (text && !(`${q.stem} ${q.passage || ""} ${Object.values(q.options || {}).join(" ")} ${q.id}`.toLowerCase().includes(text))) return false;
-      return true;
-    });
-    const shown = list.slice(0, f.limit);
-    return `
-      <div class="ad-top"><div><h1>Sorular</h1><div class="ad-sub">${list.length} / ${qs.length} soru · satıra tıkla = tam içerik</div></div></div>
-      <div class="ad-filters">
-        <select data-f="src"><option value="">Tüm kaynaklar</option>${srcs.map(([id, l]) => `<option value="${esc(id)}" ${f.src === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
-        <select data-f="cat"><option value="">Tüm konular</option>${cats.map((c) => `<option ${f.cat === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
-        <select data-f="flag">
-          <option value="">Eksik filtresi yok</option>
-          <option value="reasons" ${f.flag === "reasons" ? "selected" : ""}>Şık açıklaması eksik</option>
-          <option value="tr" ${f.flag === "tr" ? "selected" : ""}>Çeviri eksik</option>
-          <option value="clue" ${f.flag === "clue" ? "selected" : ""}>İpucu eksik</option>
-          <option value="wrong" ${f.flag === "wrong" ? "selected" : ""}>Ahsen yanlış yaptı</option>
-        </select>
-        <input class="ad-input" data-f="text" value="${esc(f.text)}" placeholder="Ara: kelime, ID..." />
-      </div>
-      <div class="panel-box" style="padding:6px 10px; overflow-x:auto;">
-        <table class="ad-table"><tr><th>#</th><th>Kaynak</th><th>Konu</th><th>Soru</th><th>Cevap</th><th>Durum</th></tr>
-        ${shown.map((q) => {
-          const r = state.progress && state.progress.answers[q.id];
-          const st = r ? (r.status === "ok" ? '<span class="ad-flag" style="background:var(--ok-bg);color:var(--ok)">doğru</span>' : r.status === "err" ? `<span class="ad-flag bad">yanlış (${esc(r.chosen || "-")})</span>` : '<span class="ad-flag">baktı</span>') : '<span style="color:var(--ink-muted)">—</span>';
-          const open = state.open.has(q.id);
-          return `<tr class="clickable" data-open="${esc(q.id)}"><td>${q.num}</td><td>${esc(q._srcLabel)}</td><td>${esc(q.category)}</td><td>${esc((q.stem || "").slice(0, 90))}</td><td><strong>${esc(q.answer)}</strong></td><td>${st}</td></tr>
-          ${open ? `<tr><td colspan="6">${questionDetail(q)}</td></tr>` : ""}`;
-        }).join("")}</table>
-        ${list.length > shown.length ? `<div style="text-align:center; padding:10px;"><button class="btn sm" data-more="1">Daha fazla göster (${list.length - shown.length})</button></div>` : ""}
-      </div>`;
-  }
-  function questionDetail(q) {
-    const flags = qFlags(q).map(([t, bad]) => `<span class="ad-flag ${bad ? "bad" : ""}">${esc(t)}</span>`).join("");
-    return `<div class="ad-detail">
-      <div style="margin-bottom:6px;"><span class="tag">${esc(q.id)}</span> ${flags}</div>
-      ${q.instruction ? `<div style="color:var(--ink-muted)">${esc(q.instruction)}</div>` : ""}
-      ${q.passage ? `<div style="margin:6px 0; padding:8px; background:var(--surface); border-radius:8px;">${esc(q.passage)}</div>` : ""}
-      <div style="font-weight:600; margin:6px 0;">${esc(q.stem)}</div>
-      ${Object.entries(q.options || {}).map(([k, v]) => `<div class="opt ${k === q.answer ? "ans" : ""}">${k}) ${esc(v)}${k === q.answer ? " ✓" : ""}${q.optionReasons && q.optionReasons[k] ? `<div style="font-weight:400; color:var(--ink-soft); font-size:.78rem;">↳ ${esc(q.optionReasons[k])}</div>` : ""}</div>`).join("")}
-      ${q.clue ? `<div style="margin-top:6px;"><strong>İpucu:</strong> ${esc(q.clue)}</div>` : ""}
-      ${q.turkishTranslation ? `<div><strong>Çeviri:</strong> ${esc(q.turkishTranslation)}</div>` : ""}
-      ${q._srcUrl ? `<div style="margin-top:6px;"><a href="${esc(q._srcUrl)}" target="_blank" rel="noopener">${esc(q._srcLabel)} ↗</a></div>` : ""}
-    </div>`;
-  }
-
-  function viewQuality() {
-    const issues = validate(allQuestions());
-    const errs = issues.filter((i) => i.lvl === "err");
-    const warns = issues.filter((i) => i.lvl === "warn");
-    return `
-      <div class="ad-top"><div><h1>Kalite Kontrol</h1><div class="ad-sub">Soru verisinin otomatik denetimi. Hata = Ahsen yanlış bilgi görebilir.</div></div></div>
-      <div class="ad-cards"><div class="ad-card ${errs.length ? "warn" : "good"}"><div class="n">${errs.length}</div><div class="l">Hata</div></div><div class="ad-card"><div class="n">${warns.length}</div><div class="l">Uyarı</div></div></div>
-      ${errs.length ? `<div class="panel-box"><h2>Hatalar</h2><div style="display:grid; gap:7px;">${errs.map((i) => `<div class="ad-issue err">⛔ ${esc(i.msg)}</div>`).join("")}</div></div>` : `<div class="ad-issue" style="border-color:var(--ok-border); background:var(--ok-bg);">✅ Hiç hata yok. Tüm sorularda 5 şık ve geçerli doğru cevap var.</div>`}
-      ${warns.length ? `<div class="panel-box"><h2>Uyarılar (${warns.length})</h2><div style="display:grid; gap:7px; max-height:520px; overflow:auto;">${warns.slice(0, 200).map((i) => `<div class="ad-issue warn">⚠ ${esc(i.msg)}</div>`).join("")}</div></div>` : ""}`;
-  }
-
-  function viewProgress() {
-    const qs = allQuestions();
-    const byId = new Map(qs.map((q) => [q.id, q]));
-    const P = state.progress;
-    const loader = `
-      <div class="panel-box"><h2>Ahsen'in Verisini Yükle</h2>
-        <div class="ad-sub" style="margin-bottom:8px;">Veri Ahsen'in telefonunda durur; sunucu yoktur. Ahsen uygulamada <strong>📲 QR Aktarım → Linki Paylaş</strong> ile sana linki yollar (WhatsApp vb.), sen de buraya yapıştırırsın. Tam yedek için <strong>Yedeği İndir (.json)</strong> dosyası da olur.</div>
-        <div class="ad-form">
-          <textarea class="ad-input" id="progText" rows="3" placeholder="Aktarım linkini veya JSON yedeğini buraya yapıştır..."></textarea>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn primary" data-act="load-text">Yükle</button>
-            <label class="btn">JSON dosyası seç<input type="file" id="progFile" accept=".json" style="display:none;" /></label>
-            <button class="btn" data-act="load-local">Bu cihazdaki uygulamadan oku</button>
-            ${P ? `<button class="btn danger" data-act="clear-prog">Temizle</button>` : ""}
-          </div>
-        </div>
-      </div>`;
-    if (!P) return `<div class="ad-top"><div><h1>Ahsen'in İlerlemesi</h1></div></div>${loader}`;
-
-    const recs = Object.entries(P.answers).filter(([, r]) => r.revealed);
+  function computeMetrics(qs) {
+    const st = state.study || {};
+    const answers = st.answers || {};
+    const recs = Object.entries(answers).filter(([, r]) => r && r.revealed);
     const ok = recs.filter(([, r]) => r.status === "ok").length;
     const err = recs.filter(([, r]) => r.status === "err").length;
     const peek = recs.length - ok - err;
     const acc = recs.length ? Math.round((ok / recs.length) * 100) : 0;
-    const goal = CFG.dailyGoal || 10;
+    const daily = st.dailyCounts || {};
+    const todayCnt = daily[todayKey()] || 0;
+    const mistakes = Object.keys(st.mistakeBox || {}).filter(k => (st.mistakeBox[k] || 0) > 0);
+    const notes = Object.entries(st.notes || {}).filter(([, v]) => Boolean(v));
+    const bms = Object.keys(st.bookmarks || {}).filter(k => st.bookmarks[k]);
+    const vocab = Array.isArray(st.vocabDeck) ? st.vocabDeck : [];
+    const pres = st.presence || {};
+    const lastMs = pres.lastSeenAt || (window.Yokdil.Cloud ? window.Yokdil.Cloud.toMs(st.updatedAt) : 0);
+    const isOnline = Boolean(pres.online && lastMs && (Date.now() - lastMs) < 120000);
+
+    let streak = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      if ((daily[k] || 0) > 0) streak++;
+      else if (i > 0) break;
+    }
+
+    return {
+      totalQ: qs.filter(q => !q._hidden).length,
+      recs, ok, err, peek, acc, todayCnt, mistakes, notes, bms, vocab,
+      daily, catTimes: st.catTimes || {}, elapsedSec: st.elapsedSec || 0,
+      pres, lastMs, isOnline, streak
+    };
+  }
+
+  // ---------- Views ----------
+  function renderAuthGate() {
+    root.innerHTML = `
+      <div class="ad-gate">
+        <div class="box">
+          <div class="ad-brand" style="padding:0;">Canlı Yönetim Paneli<small>Ahsen · YÖKDİL Fen · Sadece Basem</small></div>
+          <div class="ad-sub">
+            Gerçek zamanlı Cloud Firestore bağlantısı. Giriş sunucu tarafında yalnızca <strong>hafizbasem@gmail.com</strong> hesabına izin verir.
+          </div>
+          <button class="btn primary" style="padding:12px 16px; font-size:0.9rem;" data-act="google-signin">Google ile Giriş Yap (Basem)</button>
+          <button class="btn sm" data-act="google-signin-redirect">Aynı Sekmede Giriş Yap (Mobil / Popup Engelli)</button>
+          ${state.authError ? `<div class="ad-issue err">${esc(state.authError)}</div>` : ""}
+          <div style="font-size:0.75rem; color:var(--ink-muted); border-top:1px solid var(--border); padding-top:10px;">
+            Ahsen'in uygulamasında bu sayfaya hiçbir bağlantı yoktur.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEventItem(ev) {
+    const ms = window.Yokdil.Cloud ? window.Yokdil.Cloud.toMs(ev.createdAt) : 0;
+    const t = clockTime(ms);
+    let cls = "info", icon = "•", text = ev.detail || ev.type;
+    if (ev.type === "answer") {
+      cls = ev.status === "ok" ? "ok" : "err";
+      icon = ev.status === "ok" ? "✅" : "❌";
+      text = `<strong>${esc(ev.qLabel || ev.qid)}</strong> (${esc(ev.category || "")}) — ${ev.status === "ok" ? `Doğru (${esc(ev.chosen)})` : `Yanlış (${esc(ev.chosen)} → Doğrusu ${esc(ev.correct)})`}${ev.secSpent ? ` · ${ev.secSpent} sn` : ""}`;
+    } else if (ev.type === "vocab") {
+      icon = "📖"; text = `Kelime defterine ekledi: <strong>${esc(ev.detail)}</strong>`;
+    } else if (ev.type === "note") {
+      icon = "✎"; text = `Not yazdı (${esc(ev.qid || "")}): <em>"${esc(ev.detail)}"</em>`;
+    } else if (ev.type === "exam_finish") {
+      cls = "ok"; icon = "🏁"; text = `<strong>${esc(ev.detail)}</strong>`;
+    } else if (ev.type === "session_start") {
+      icon = "👋"; text = esc(ev.detail || "Uygulamayı açtı");
+    }
+    return `
+      <div class="ad-ev ${cls}">
+        <span>${icon}</span>
+        <div style="flex:1; min-width:0;">
+          <div>${text}</div>
+          <div style="font-size:0.71rem; color:var(--ink-muted); margin-top:2px;">${esc(ev.device || "")} · ${relTime(ms)}</div>
+        </div>
+        <span class="ad-ev-time">${t}</span>
+      </div>
+    `;
+  }
+
+  function viewLive(qs, m, cfg) {
+    const goal = cfg.dailyGoal || 10;
+    const pageMap = { home: "Ana Sayfa", solve: "Soru Çözüyor", optical: "Optik Form", studio: "Atölyem", vocab: "Kelime Defteri", guide: "Cep Rehberi", summary: "Karne" };
+    const presText = m.isOnline
+      ? `<strong>Ahsen şu an aktif</strong> · ${esc(m.pres.device || "Cihaz")} · ${esc(pageMap[m.pres.page] || m.pres.page || "Çalışıyor")}${m.pres.currentQLabel && m.pres.page === "solve" ? ` · <span class="tag exam-tag">${esc(m.pres.currentQLabel)}</span>` : ""}`
+      : `<strong>Ahsen şu an çevrimdışı</strong> · Son görülme: ${esc(relTime(m.lastMs))}${m.pres.device ? ` (${esc(m.pres.device)})` : ""}`;
+
+    return `
+      <div class="ad-top">
+        <div>
+          <h1>Canlı Kontrol Merkezi</h1>
+          <div class="ad-sub">Ahsen'in telefon ve tabletinden gelen tüm veriler anlık akar · Sayfa yenilemeye gerek yok.</div>
+        </div>
+        <span class="ad-live-pill"><span class="ad-dot"></span> Firestore Canlı</span>
+      </div>
+
+      <section class="ad-presence${m.isOnline ? " online" : ""}">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.88rem;">
+          <span class="ad-live-pill${m.isOnline ? "" : " off"}"><span class="ad-dot"></span> ${m.isOnline ? "ÇEVRİMİÇİ" : "SON GÖRÜLME"}</span>
+          <div>${presText}</div>
+        </div>
+        <a class="btn sm" href="index.html" target="_blank">Ahsen'in Ekranını Aç ↗</a>
+      </section>
+
+      <div class="ad-cards">
+        <div class="ad-card accent"><div class="n">${m.todayCnt}/${goal}</div><div class="l">Bugünkü hedef</div></div>
+        <div class="ad-card"><div class="n">${m.recs.length}/${m.totalQ}</div><div class="l">Çözülen soru</div></div>
+        <div class="ad-card good"><div class="n">%${m.acc}</div><div class="l">Doğruluk (${m.ok} D · ${m.err} Y)</div></div>
+        <div class="ad-card ${m.mistakes.length ? "warn" : "good"}"><div class="n">${m.mistakes.length}</div><div class="l">Tekrar kutusu</div></div>
+        <div class="ad-card"><div class="n">${m.streak}</div><div class="l">Günlük seri</div></div>
+        <div class="ad-card"><div class="n">${m.vocab.length}</div><div class="l">Kelime defteri</div></div>
+        <div class="ad-card"><div class="n">${Math.round(m.elapsedSec / 60)} dk</div><div class="l">Toplam çalışma</div></div>
+        <div class="ad-card"><div class="n">${state.customQuestions.length}</div><div class="l">Canlı eklenen soru</div></div>
+      </div>
+
+      <div class="ad-grid2">
+        <section class="panel-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h2 style="margin:0;">Canlı Hareket Akışı</h2>
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--ink-muted);">Son ${state.events.length} olay</span>
+          </div>
+          <div class="ad-feed">
+            ${state.events.length ? state.events.map(renderEventItem).join("") : `<div class="ad-sub" style="padding:18px 0;">Henüz canlı hareket kaydı yok. Ahsen uygulamayı açıp bir şıkka dokunduğu saniye burada belirecek.</div>`}
+          </div>
+        </section>
+
+        <section class="panel-box" style="display:flex; flex-direction:column; gap:10px;">
+          <h2 style="margin:0;">Ahsen'e Anlık Not Gönder</h2>
+          <div class="ad-sub">Kaydet dediğin saniye Ahsen'in telefon ve tabletinde yeni not + mühür noktası canlı görünür.</div>
+          <div>
+            <label class="ad-lbl" for="qNoteTitle">Başlık</label>
+            <input id="qNoteTitle" class="ad-input full" value="${esc(cfg.personalNoteTitle || "Basem'den Günün Notu")}" />
+          </div>
+          <div>
+            <label class="ad-lbl" for="qNoteBody">Mesajın</label>
+            <textarea id="qNoteBody" class="ad-input" rows="4">${esc(cfg.personalNote || "")}</textarea>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn primary" data-act="quick-send-note">⚡ Anında Gönder</button>
+            <button type="button" class="btn sm" data-tab="config">Tüm Ayarlar →</button>
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function viewProgress(qs, m, cfg) {
+    const byId = new Map(qs.map(q => [q.id, q]));
+    const goal = cfg.dailyGoal || 10;
     const days = [];
     for (let i = 13; i >= 0; i--) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      days.push({ k, n: P.dailyCounts[k] || 0, lbl: `${d.getDate()}/${d.getMonth() + 1}` });
+      days.push({ k, n: m.daily[k] || 0, lbl: `${d.getDate()}/${d.getMonth() + 1}` });
     }
-    const maxN = Math.max(goal, ...days.map((d) => d.n));
-    let streak = 0;
-    for (let i = days.length - 1; i >= 0; i--) { if (days[i].n > 0) streak++; else if (i !== days.length - 1) break; }
-    const activeDays = Object.values(P.dailyCounts).filter((n) => n > 0).length;
+    const maxN = Math.max(goal, ...days.map(d => d.n));
 
     const catAgg = {};
-    qs.forEach((q) => {
+    const srcAgg = new Map();
+    qs.filter(q => !q._hidden).forEach(q => {
       const c = (catAgg[q.category] = catAgg[q.category] || { total: 0, done: 0, ok: 0 });
       c.total++;
-      const r = P.answers[q.id];
-      if (r && r.revealed) { c.done++; if (r.status === "ok") c.ok++; }
+      if (!srcAgg.has(q.sourceId)) srcAgg.set(q.sourceId, { label: q._srcLabel, total: 0, done: 0, ok: 0 });
+      const s = srcAgg.get(q.sourceId);
+      s.total++;
+      const r = (state.study && state.study.answers && state.study.answers[q.id]) || null;
+      if (r && r.revealed) {
+        c.done++; s.done++;
+        if (r.status === "ok") { c.ok++; s.ok++; }
+      }
     });
-    const ss = sourceStats(qs);
-    const wrongs = recs.filter(([, r]) => r.status === "err");
-    const mistakes = Object.keys(P.mistakeBox || {});
-    const notes = Object.entries(P.notes || {});
-    const bms = Object.keys(P.bookmarks || {}).filter((k) => P.bookmarks[k]);
-    const qLine = (id) => { const q = byId.get(id); return q ? `${esc(q._srcLabel)} · S${q.num} · ${esc((q.stem || "").slice(0, 70))}` : esc(id); };
+
+    const wrongs = m.recs.filter(([, r]) => r.status === "err");
+    const qLine = (id) => {
+      const q = byId.get(id);
+      return q ? `<strong>${esc(q._srcLabel)} · S${q.num}</strong> — ${esc((q.stem || "").slice(0, 75))}` : esc(id);
+    };
 
     return `
-      <div class="ad-top"><div><h1>Ahsen'in İlerlemesi</h1><div class="ad-sub">${esc(P.label)} · ${new Date(P.loadedAt).toLocaleString("tr-TR")}</div></div></div>
-      <div class="ad-cards">
-        <div class="ad-card"><div class="n">${recs.length}</div><div class="l">Çözülen / bakılan soru</div></div>
-        <div class="ad-card good"><div class="n">%${acc}</div><div class="l">Doğruluk (${ok} doğru)</div></div>
-        <div class="ad-card ${err ? "warn" : ""}"><div class="n">${err}</div><div class="l">Yanlış</div></div>
-        <div class="ad-card"><div class="n">${peek}</div><div class="l">Cevaba bakıp geçen</div></div>
-        <div class="ad-card"><div class="n">${mistakes.length}</div><div class="l">Tekrar kutusunda</div></div>
-        <div class="ad-card"><div class="n">${streak}</div><div class="l">Gün üst üste (son 14 g.)</div></div>
-        <div class="ad-card"><div class="n">${activeDays}</div><div class="l">Toplam aktif gün</div></div>
-        <div class="ad-card"><div class="n">${(P.vocabDeck || []).length}</div><div class="l">Kelime defteri</div></div>
+      <div class="ad-top">
+        <div>
+          <h1>Ahsen'in Gerçek İlerlemesi</h1>
+          <div class="ad-sub">Cloud Firestore üzerinden otomatik okunuyor · Son güncelleme: ${esc(relTime(m.lastMs))}</div>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn sm" data-act="export-study-json">⬇ Yedek İndir (.json)</button>
+          ${m.mistakes.length ? `<button type="button" class="btn sm rose" data-act="clear-mistakes">Tekrar Kutusunu Temizle</button>` : ""}
+          <button type="button" class="btn sm danger" data-act="reset-all-progress">İlerlemeyi Sıfırla</button>
+        </div>
       </div>
+
       <div class="ad-grid2">
-        <div class="panel-box"><h2>Son 14 Gün (hedef ${goal}/gün)</h2>
-          <div class="ad-bars7">${days.map((d) => `<div><span>${d.n || ""}</span><i class="${d.n >= goal ? "hit" : ""}" style="height:${Math.max(3, Math.round((d.n / maxN) * 80))}px"></i><span>${d.lbl}</span></div>`).join("")}</div>
-        </div>
-        <div class="panel-box"><h2>Kaynağa Göre</h2>
-          <table class="ad-table"><tr><th>Kaynak</th><th>Çözülen</th><th>Doğru</th></tr>
-          ${ss.map((s) => `<tr><td>${esc(s.label)}</td><td>${s.done}/${s.total}<div class="ad-bar rose"><i style="width:${s.total ? Math.round((s.done / s.total) * 100) : 0}%"></i></div></td><td>${s.ok}</td></tr>`).join("")}</table>
-        </div>
+        <section class="panel-box">
+          <h2>Son 14 Günlük Çalışma (Hedef ${goal}/gün)</h2>
+          <div class="ad-bars7">
+            ${days.map(d => `<div><span>${d.n || ""}</span><i class="${d.n >= goal ? "hit" : ""}" style="height:${Math.max(3, Math.round((d.n / maxN) * 82))}px"></i><span>${d.lbl}</span></div>`).join("")}
+          </div>
+        </section>
+
+        <section class="panel-box">
+          <h2>Kaynak Bazlı İlerleme</h2>
+          <table class="ad-table">
+            <tr><th>Kaynak</th><th>Çözülen</th><th>Doğru</th></tr>
+            ${[...srcAgg.values()].map(s => `
+              <tr>
+                <td>${esc(s.label)}</td>
+                <td style="width:36%">${s.done}/${s.total}<div class="ad-bar rose"><i style="width:${s.total ? Math.round((s.done / s.total) * 100) : 0}%"></i></div></td>
+                <td>${s.ok}</td>
+              </tr>
+            `).join("")}
+          </table>
+        </section>
       </div>
+
       <div class="ad-grid2">
-        <div class="panel-box"><h2>Konulara Göre Doğruluk</h2>
-          <table class="ad-table"><tr><th>Konu</th><th>Doğruluk</th><th>Ort. süre</th></tr>
-          ${Object.entries(catAgg).map(([c, a]) => {
-            const t = P.catTimes && P.catTimes[c];
-            const avg = t && t.count ? Math.round(t.totalSec / t.count) + " sn" : "—";
-            const pct = a.done ? Math.round((a.ok / a.done) * 100) : null;
-            return `<tr><td>${esc(c)}<div style="font-size:.7rem;color:var(--ink-muted)">${a.done}/${a.total} çözüldü</div></td><td style="width:42%">${pct === null ? "—" : `<div class="ad-bar"><i style="width:${pct}%; ${pct < 50 ? "background:var(--err)" : ""}"></i></div>%${pct}`}</td><td>${avg}</td></tr>`;
-          }).join("")}</table>
-        </div>
-        <div class="panel-box"><h2>Yanlış Yaptığı Sorular (${wrongs.length})</h2>
-          <div style="max-height:360px; overflow:auto;"><table class="ad-table"><tr><th>Soru</th><th>Seçtiği</th><th>Doğru</th></tr>
-          ${wrongs.map(([id, r]) => `<tr><td>${qLine(id)}</td><td>${esc(r.chosen || "-")}</td><td>${esc((byId.get(id) || {}).answer || "?")}</td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--ink-muted)">Yok</td></tr>`}</table></div>
-        </div>
+        <section class="panel-box">
+          <h2>Konu Bazlı Doğruluk &amp; Hız</h2>
+          <table class="ad-table">
+            <tr><th>Konu</th><th>Doğruluk</th><th>Ort. Süre</th></tr>
+            ${Object.entries(catAgg).map(([c, a]) => {
+              const t = m.catTimes[c];
+              const avg = t && t.count ? `${Math.round(t.totalSec / t.count)} sn` : "—";
+              const pct = a.done ? Math.round((a.ok / a.done) * 100) : null;
+              return `<tr>
+                <td>${esc(c)}<div style="font-size:0.7rem; color:var(--ink-muted);">${a.done}/${a.total} çözüldü</div></td>
+                <td style="width:40%">${pct === null ? "—" : `<div class="ad-bar"><i style="width:${pct}%; ${pct < 55 ? "background:var(--err)" : ""}"></i></div>%${pct}`}</td>
+                <td>${avg}</td>
+              </tr>`;
+            }).join("")}
+          </table>
+        </section>
+
+        <section class="panel-box">
+          <h2>Yanlış Yaptığı Sorular (${wrongs.length})</h2>
+          <div style="max-height:360px; overflow-y:auto;">
+            <table class="ad-table">
+              <tr><th>Soru</th><th>Seçim</th><th>İşlem</th></tr>
+              ${wrongs.map(([id, r]) => `
+                <tr>
+                  <td>${qLine(id)}</td>
+                  <td style="white-space:nowrap;"><span class="ad-flag bad">${esc(r.chosen || "-")}</span> → <span class="ad-flag good">${esc((byId.get(id) || {}).answer || "?")}</span></td>
+                  <td><button type="button" class="btn sm" data-reset-q="${esc(id)}" title="Bu soruyu Ahsen'de yeniden çözülebilir yap">↺ Aç</button></td>
+                </tr>
+              `).join("") || `<tr><td colspan="3" style="color:var(--ink-muted);">Yanlış yapılan soru yok!</td></tr>`}
+            </table>
+          </div>
+        </section>
       </div>
+
       <div class="ad-grid2">
-        <div class="panel-box"><h2>Notları (${notes.length})</h2>${notes.map(([id, t]) => `<div class="ad-issue" style="margin-bottom:6px;"><div><div style="font-size:.72rem;color:var(--ink-muted)">${qLine(id)}</div>${esc(t)}</div></div>`).join("") || '<div class="ad-sub">Not yok</div>'}</div>
-        <div class="panel-box"><h2>Kelime Defteri (${(P.vocabDeck || []).length})</h2>${(P.vocabDeck || []).map((w) => `<span class="kv-pill" style="display:inline-block; margin:2px;"><b>${esc(w.en)}</b> · ${esc(w.tr)}</span>`).join("") || '<div class="ad-sub">Boş</div>'}
-          <h2 style="margin-top:14px;">★ İşaretliler (${bms.length})</h2>${bms.map((id) => `<div style="font-size:.8rem; padding:3px 0;">${qLine(id)}</div>`).join("") || '<div class="ad-sub">Yok</div>'}</div>
+        <section class="panel-box">
+          <h2>Ahsen'in Notları (${m.notes.length})</h2>
+          ${m.notes.map(([id, txt]) => `<div class="ad-issue" style="margin-bottom:6px;"><div><div style="font-size:0.72rem; color:var(--ink-muted);">${qLine(id)}</div><div>${esc(txt)}</div></div></div>`).join("") || `<div class="ad-sub">Henüz not yazmadı.</div>`}
+        </section>
+        <section class="panel-box">
+          <h2>Kelime Defteri (${m.vocab.length})</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:14px;">
+            ${m.vocab.map(w => `<span class="kv-pill"><b>${esc(w.en)}</b> · ${esc(w.tr)}</span>`).join("") || `<span class="ad-sub">Henüz kelime kaydetmedi.</span>`}
+          </div>
+          <h2>★ İşaretlediği Sorular (${m.bms.length})</h2>
+          ${m.bms.map(id => `<div style="font-size:0.81rem; padding:4px 0; border-bottom:1px solid var(--border);">${qLine(id)}</div>`).join("") || `<div class="ad-sub">İşaretli soru yok.</div>`}
+        </section>
       </div>
-      ${loader}`;
+    `;
   }
 
-  function buildConfigFile(cfg) {
-    return `window.Yokdil = window.Yokdil || {};\nwindow.Yokdil.AHSEN_CONFIG = ${JSON.stringify(cfg, null, 2)};\nwindow.Yokdil.OSYM_FULL_ARCHIVE = ${JSON.stringify(Y.OSYM_FULL_ARCHIVE, null, 2)};\nwindow.Yokdil.OSYM_SAMPLE_ARCHIVE = ${JSON.stringify(Y.OSYM_SAMPLE_ARCHIVE, null, 2)};\n`;
-  }
-  function buildExtraFile() {
-    const merged = [...EXTRA_SET, ...state.drafts];
-    return `window.Yokdil = window.Yokdil || {};\nwindow.Yokdil.QUESTION_SETS = window.Yokdil.QUESTION_SETS || [];\n/* __EXTRA_PDF_START__ */\nwindow.Yokdil.QUESTION_SETS.push(${JSON.stringify(merged, null, 2)});\n/* __EXTRA_PDF_END__ */\n`;
-  }
-  function download(name, text) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([text], { type: "application/javascript" }));
-    a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
-
-  function viewManage() {
-    const srcOpts = Object.values(SRC).map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("");
-    const cats = ["Kelime & Dilbilgisi", "Cloze Test", "Cümle Tamamlama", "Çeviri", "Paragraf Tamamlama", "Anlam Bozan", "Okuma Parçası"];
+  function viewConfig(cfg) {
     return `
-      <div class="ad-top"><div><h1>İçerik Yönetimi</h1><div class="ad-sub">Burada hazırladığın dosyaları indirip <code>OYSM</code> klasöründeki yerine koy, sonra <code>GUNCELLE_YAYINLA.bat</code> çalıştır.</div></div></div>
-      <div class="ad-grid2">
-        <div class="panel-box"><h2>Ahsen'e Günün Notu & Metinler</h2>
-          <div class="ad-form" id="cfgForm">
-            <input class="ad-input full" id="cfNoteTitle" value="${esc(CFG.personalNoteTitle)}" placeholder="Not başlığı" />
-            <textarea class="ad-input" id="cfNote" rows="4">${esc(CFG.personalNote)}</textarea>
-            <input class="ad-input full" id="cfWelcome" value="${esc(CFG.welcomeSubtitle)}" placeholder="Karşılama cümlesi" />
-            <input class="ad-input full" id="cfNews" value="${esc(CFG.whatsNewText)}" placeholder="Yenilik metni" />
-            <div class="ad-row2"><input class="ad-input" id="cfNewsV" value="${esc(CFG.whatsNewVersion)}" placeholder="Yenilik sürümü (değişirse tekrar görünür)" /><input class="ad-input" id="cfGoal" type="number" value="${CFG.dailyGoal}" placeholder="Günlük hedef" /></div>
-            <input class="ad-input full" id="cfTarget" type="number" value="${CFG.targetScore}" placeholder="Hedef puan" />
-            <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn primary" data-act="dl-config">⬇ ahsen-config.js indir</button></div>
-            <div class="ad-sub">Not metni değiştiyse Ahsen'in uygulamasında yeniden mühür noktası belirir. Dosyayı <code>js/data/</code> içine koy.</div>
-          </div>
-        </div>
-        <div class="panel-box"><h2>Soru Taslağı Ekle</h2>
-          <div class="ad-form">
-            <div class="ad-row2"><select class="ad-input" id="dqSrc">${srcOpts}</select><select class="ad-input" id="dqCat">${cats.map((c) => `<option>${c}</option>`).join("")}</select></div>
-            <textarea class="ad-input" id="dqPassage" rows="2" placeholder="Parça (sadece Cloze/Okuma için)"></textarea>
-            <textarea class="ad-input" id="dqStem" rows="2" placeholder="Soru kökü (boşluk için ----)"></textarea>
-            <div class="ad-row2"><input class="ad-input" id="dqA" placeholder="A" /><input class="ad-input" id="dqB" placeholder="B" /><input class="ad-input" id="dqC" placeholder="C" /><input class="ad-input" id="dqD" placeholder="D" /><input class="ad-input" id="dqE" placeholder="E" /><select class="ad-input" id="dqAns">${["A", "B", "C", "D", "E"].map((x) => `<option>${x}</option>`).join("")}</select></div>
-            <input class="ad-input full" id="dqHint" placeholder="Türkçe kısa açıklama / ipucu" />
-            <button class="btn primary" data-act="add-draft">+ Taslağa Ekle</button>
-          </div>
+      <div class="ad-top">
+        <div>
+          <h1>Canlı Günün Notu &amp; Ayarlar</h1>
+          <div class="ad-sub">Buradan yaptığın her değişiklik doğrudan Firestore'a yazılır; Ahsen'in cihazında dosya indirmeden anında güncellenir.</div>
         </div>
       </div>
-      <div class="panel-box"><h2>Taslaklar (${state.drafts.length})</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          <label class="btn">📄 ÖSYM PDF / JSON'dan taslak çıkar<input type="file" id="draftFile" accept=".pdf,.json" multiple style="display:none;" /></label>
-          <button class="btn primary" data-act="dl-extra" ${state.drafts.length ? "" : "disabled"}>⬇ extra-pdfs.js indir</button>
-          ${state.drafts.length ? `<button class="btn danger" data-act="clear-drafts">Taslakları sil</button>` : ""}
-        </div>
-        <div id="draftStatus" class="ad-sub"></div>
-        <table class="ad-table">${state.drafts.map((q, i) => `<tr><td>${esc(q.category)}</td><td>${esc((q.stem || "").slice(0, 80))}</td><td>${esc(q.answer)}</td><td><button class="btn sm" data-del-draft="${i}">Sil</button></td></tr>`).join("") || '<tr><td class="ad-sub">Taslak yok. <code>OYSM</code> klasörüne PDF bırakıp .bat çalıştırmak da aynı işi yapar.</td></tr>'}</table>
-        <div class="ad-sub" style="margin-top:8px;">İndirdiğin <code>extra-pdfs.js</code> dosyasını <code>js/data/sets/</code> içine koy (mevcut ekler korunur).</div>
-      </div>`;
-  }
 
-  function viewRelease() {
-    const live = state.live;
-    return `
-      <div class="ad-top"><div><h1>Yayın & Bakım</h1></div></div>
-      <div class="ad-grid2">
-        <div class="panel-box"><h2>Canlı Site Kontrolü</h2>
-          <div class="ad-form">
-            <div class="ad-sub">Yerel sürüm: <strong>${esc(CFG.appVersion)}</strong></div>
-            <button class="btn" data-act="check-live">Canlı sürümü kontrol et</button>
-            ${live ? `<div class="ad-issue ${live.ok ? "" : "err"}">${live.ok ? "✅" : "⛔"} ${esc(live.msg)}</div>` : ""}
+      <section class="panel-box ad-form" style="max-width:740px;">
+        <div>
+          <label class="ad-lbl" for="cfNoteTitle">Günün Notu Başlığı</label>
+          <input id="cfNoteTitle" class="ad-input full" value="${esc(cfg.personalNoteTitle || "")}" />
+        </div>
+        <div>
+          <label class="ad-lbl" for="cfNote">Günün Notu Metni</label>
+          <textarea id="cfNote" class="ad-input" rows="4">${esc(cfg.personalNote || "")}</textarea>
+        </div>
+        <div>
+          <label class="ad-lbl" for="cfWelcome">Ana Sayfa Karşılama Cümlesi</label>
+          <input id="cfWelcome" class="ad-input full" value="${esc(cfg.welcomeSubtitle || "")}" />
+        </div>
+        <div class="ad-row2">
+          <div>
+            <label class="ad-lbl" for="cfGoal">Günlük Soru Hedefi</label>
+            <input id="cfGoal" type="number" min="1" max="200" class="ad-input full" value="${cfg.dailyGoal || 10}" />
+          </div>
+          <div>
+            <label class="ad-lbl" for="cfTarget">Hedef YÖKDİL Puanı</label>
+            <input id="cfTarget" type="number" min="10" max="100" class="ad-input full" value="${cfg.targetScore || 75}" />
           </div>
         </div>
-        <div class="panel-box"><h2>Ahsen'in Göreceği Ekranlar</h2>
+        <div class="ad-row2">
+          <div>
+            <label class="ad-lbl" for="cfNewsV">Yenilik Bildirimi Kodu (değişirse yeniden çıkar)</label>
+            <input id="cfNewsV" class="ad-input full" value="${esc(cfg.whatsNewVersion || "")}" />
+          </div>
+          <div>
+            <label class="ad-lbl" for="cfNews">Yenilik Bildirimi Metni</label>
+            <input id="cfNews" class="ad-input full" value="${esc(cfg.whatsNewText || "")}" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding-top:6px;">
+          <button type="button" class="btn primary" data-act="save-live-config">⚡ Canlı Kaydet &amp; Yayınla</button>
+          <span style="font-size:0.78rem; color:var(--ink-muted);">Son güncelleme: ${esc(relTime(window.Yokdil.Cloud ? window.Yokdil.Cloud.toMs(cfg.updatedAt) : 0))}</span>
+        </div>
+      </section>
+    `;
+  }
+
+  function viewQuestions(qs) {
+    const f = state.f;
+    const cats = [...new Set(qs.map(q => q.category))];
+    const srcs = [...new Map(qs.map(q => [q.sourceId, q._srcLabel])).entries()];
+    const txt = f.text.toLowerCase();
+    const answers = (state.study && state.study.answers) || {};
+
+    const list = qs.filter(q => {
+      if (f.src && q.sourceId !== f.src) return false;
+      if (f.cat && q.category !== f.cat) return false;
+      if (f.flag === "wrong" && answers[q.id]?.status !== "err") return false;
+      if (f.flag === "custom" && !q._isCustom) return false;
+      if (f.flag === "hidden" && !q._hidden) return false;
+      if (f.flag === "edited" && !q._hasOverride && !q._isCustom) return false;
+      if (txt && !`${q.stem} ${q.passage || ""} ${Object.values(q.options || {}).join(" ")} ${q.id}`.toLowerCase().includes(txt)) return false;
+      return true;
+    });
+    const shown = list.slice(0, f.limit);
+
+    return `
+      <div class="ad-top">
+        <div>
+          <h1>Sorular — Canlı Düzenleme</h1>
+          <div class="ad-sub">${list.length} / ${qs.length} soru · Satıra tıkla, anında düzenle veya gizle/göster.</div>
+        </div>
+        <button type="button" class="btn primary sm" data-tab="add">+ Canlı Soru / PDF Ekle</button>
+      </div>
+
+      <div class="ad-filters">
+        <select data-f="src"><option value="">Tüm kaynaklar</option>${srcs.map(([id, l]) => `<option value="${esc(id)}" ${f.src === id ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+        <select data-f="cat"><option value="">Tüm konular</option>${cats.map(c => `<option ${f.cat === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <select data-f="flag">
+          <option value="">Tüm durumlar</option>
+          <option value="wrong" ${f.flag === "wrong" ? "selected" : ""}>Ahsen yanlış yaptı</option>
+          <option value="custom" ${f.flag === "custom" ? "selected" : ""}>Canlı eklenenler</option>
+          <option value="edited" ${f.flag === "edited" ? "selected" : ""}>Düzenlenenler</option>
+          <option value="hidden" ${f.flag === "hidden" ? "selected" : ""}>Gizlenenler</option>
+        </select>
+        <input class="ad-input" data-f="text" value="${esc(f.text)}" placeholder="Ara: kelime, soru, ID..." />
+      </div>
+
+      <div class="panel-box" style="padding:6px 10px; overflow-x:auto;">
+        <table class="ad-table">
+          <tr><th>#</th><th>Kaynak</th><th>Konu</th><th>Soru</th><th>Cevap</th><th>Ahsen</th></tr>
+          ${shown.map(q => {
+            const r = answers[q.id];
+            const st = r && r.revealed
+              ? (r.status === "ok" ? `<span class="ad-flag good">doğru</span>` : r.status === "err" ? `<span class="ad-flag bad">yanlış (${esc(r.chosen || "-")})</span>` : `<span class="ad-flag">baktı</span>`)
+              : `<span style="color:var(--ink-muted)">—</span>`;
+            const tags = `${q._isCustom ? `<span class="ad-flag live">CANLI</span>` : ""}${q._hasOverride ? `<span class="ad-flag">DÜZENLENDİ</span>` : ""}${q._hidden ? `<span class="ad-flag bad">GİZLİ</span>` : ""}`;
+            const open = state.openQ.has(q.id);
+            return `
+              <tr class="clickable${q._hidden ? " is-hidden" : ""}" data-open-q="${esc(q.id)}">
+                <td>${q.num || "—"}</td>
+                <td>${esc(q._srcLabel)} ${tags}</td>
+                <td>${esc(q.category)}</td>
+                <td>${esc((q.stem || "").slice(0, 88))}</td>
+                <td><strong>${esc(q.answer)}</strong></td>
+                <td>${st}</td>
+              </tr>
+              ${open ? `<tr><td colspan="6">${renderQuestionDetail(q)}</td></tr>` : ""}
+            `;
+          }).join("")}
+        </table>
+        ${list.length > shown.length ? `<div style="text-align:center; padding:10px;"><button type="button" class="btn sm" data-more-q="1">Daha fazla göster (${list.length - shown.length})</button></div>` : ""}
+      </div>
+    `;
+  }
+
+  function renderQuestionDetail(q) {
+    const isEd = state.editingQ === q.id;
+    if (isEd) {
+      return `
+        <div class="ad-detail">
+          <strong>Canlı Soru Düzenleyici (${esc(q.id)})</strong>
+          <div><label class="ad-lbl">Soru Kökü</label><textarea id="edStem" class="ad-input" rows="3">${esc(q.stem || "")}</textarea></div>
+          <div class="ad-row2">
+            <div><label class="ad-lbl">Doğru Şık</label><select id="edAns" class="ad-input full">${["A", "B", "C", "D", "E"].map(x => `<option ${q.answer === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+            <div><label class="ad-lbl">İpucu (Clue)</label><input id="edClue" class="ad-input full" value="${esc(q.clue || "")}" /></div>
+          </div>
+          <div><label class="ad-lbl">Çözüm Açıklaması (Hint)</label><textarea id="edHint" class="ad-input" rows="2">${esc(q.hint || "")}</textarea></div>
+          <div><label class="ad-lbl">Tam Türkçe Çeviri</label><textarea id="edTr" class="ad-input" rows="2">${esc(q.turkishTranslation || "")}</textarea></div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn primary sm" data-save-edit="${esc(q.id)}" data-is-custom="${q._isCustom ? "1" : "0"}">⚡ Canlı Kaydet</button>
+            <button type="button" class="btn sm" data-cancel-edit="1">Vazgeç</button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="ad-detail">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="tag">${esc(q.id)}</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn sm primary" data-start-edit="${esc(q.id)}">✎ Canlı Düzenle</button>
+            <button type="button" class="btn sm" data-toggle-hide="${esc(q.id)}" data-is-custom="${q._isCustom ? "1" : "0"}" data-cur-hidden="${q._hidden ? "1" : "0"}">${q._hidden ? "👁 Göster" : "🙈 Gizle"}</button>
+            ${q._hasOverride ? `<button type="button" class="btn sm" data-clear-override="${esc(q.id)}">↺ Orijinale Dön</button>` : ""}
+            ${q._isCustom ? `<button type="button" class="btn sm danger" data-del-custom="${esc(q.id)}">🗑 Kalıcı Sil</button>` : ""}
+          </div>
+        </div>
+        ${q.passage ? `<div style="padding:8px 10px; background:var(--surface); border-radius:8px; border:1px solid var(--border);">${esc(q.passage)}</div>` : ""}
+        <div style="font-weight:600;">${esc(q.stem)}</div>
+        <div>
+          ${["A", "B", "C", "D", "E"].map(k => q.options && q.options[k] !== undefined ? `<div class="opt ${k === q.answer ? "ans" : ""}">${k}) ${esc(q.options[k])}${k === q.answer ? " ✓" : ""}${q.optionReasons && q.optionReasons[k] ? `<div style="font-weight:400; font-size:0.78rem; color:var(--ink-soft);">↳ ${esc(q.optionReasons[k])}</div>` : ""}</div>` : "").join("")}
+        </div>
+        ${q.clue ? `<div><strong>İpucu:</strong> ${esc(q.clue)}</div>` : ""}
+        ${q.turkishTranslation ? `<div><strong>Çeviri:</strong> ${esc(q.turkishTranslation)}</div>` : ""}
+      </div>
+    `;
+  }
+
+  function viewAdd(qs) {
+    const SRC = (window.Yokdil && window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.SOURCES) || {};
+    const srcOpts = Object.values(SRC).map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("");
+    const cats = ["Kelime & Dilbilgisi", "Cloze Test", "Cümle Tamamlama", "Çeviri", "Paragraf Tamamlama", "Anlam Bozan", "Okuma Parçası"];
+
+    return `
+      <div class="ad-top">
+        <div>
+          <h1>Canlı Soru &amp; ÖSYM PDF Ekle</h1>
+          <div class="ad-sub">Buradan eklediğin sorular veya yüklediğin ÖSYM PDF'leri anında Cloud Firestore'a kaydedilir ve Ahsen'in cihazında hemen görünür.</div>
+        </div>
+      </div>
+
+      <div class="ad-grid2">
+        <section class="panel-box ad-form">
+          <h2 style="margin:0;">Tek Soru Ekle (Anında Canlı)</h2>
+          <div class="ad-row2">
+            <div><label class="ad-lbl">Kaynak</label><select id="nqSrc" class="ad-input full">${srcOpts}</select></div>
+            <div><label class="ad-lbl">Konu</label><select id="nqCat" class="ad-input full">${cats.map(c => `<option>${c}</option>`).join("")}</select></div>
+          </div>
+          <div><label class="ad-lbl">Okuma / Cloze Parçası (isteğe bağlı)</label><textarea id="nqPassage" class="ad-input" rows="2" placeholder="Sadece parça soruları için..."></textarea></div>
+          <div><label class="ad-lbl">Soru Kökü (boşluk için ---- yaz)</label><textarea id="nqStem" class="ad-input" rows="3" placeholder="The experiment revealed that ---- ..."></textarea></div>
+          <div class="ad-row2">
+            <input id="nqA" class="ad-input" placeholder="A şıkkı" />
+            <input id="nqB" class="ad-input" placeholder="B şıkkı" />
+            <input id="nqC" class="ad-input" placeholder="C şıkkı" />
+            <input id="nqD" class="ad-input" placeholder="D şıkkı" />
+            <input id="nqE" class="ad-input" placeholder="E şıkkı" />
+            <select id="nqAns" class="ad-input">${["A", "B", "C", "D", "E"].map(x => `<option value="${x}">Doğru: ${x}</option>`).join("")}</select>
+          </div>
+          <input id="nqClue" class="ad-input full" placeholder="Bağlam İpucu (isteğe bağlı)" />
+          <input id="nqHint" class="ad-input full" placeholder="Çözüm açıklaması (isteğe bağlı)" />
+          <input id="nqTr" class="ad-input full" placeholder="Tam Türkçe çeviri (isteğe bağlı)" />
+          <button type="button" class="btn primary" data-act="push-single-q">⚡ Canlı Veritabanına Ekle</button>
+        </section>
+
+        <section class="panel-box ad-form" style="align-content:start;">
+          <h2 style="margin:0;">ÖSYM PDF / JSON Toplu Canlı Yükle</h2>
+          <div class="ad-sub">İndirdiğin herhangi bir 80 soruluk veya %10 ÖSYM YÖKDİL Fen PDF'sini seç; sorular tarayıcıda ayrıştırılır ve tek tıkla canlı yayına geçer.</div>
+          <label class="dropzone" style="display:block;">
+            <div style="font-weight:700; margin-bottom:4px;">📄 ÖSYM PDF veya JSON Dosyası Seç</div>
+            <div style="font-size:0.78rem; color:var(--ink-muted);">Çoklu dosya desteklenir · Mevcut sorularla otomatik tekrar kontrolü yapılır</div>
+            <input type="file" id="livePdfInput" accept=".pdf,.json" multiple style="display:none;" />
+          </label>
+          <div id="livePdfStatus" class="ad-sub"></div>
+          ${state.pdfPreview.length ? `
+            <div class="ad-issue" style="border-color:var(--ok-border); background:var(--ok-bg); justify-content:space-between; align-items:center;">
+              <div><strong>${state.pdfPreview.length} yeni soru</strong> canlı yayına hazır!</div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn primary sm" data-act="push-pdf-batch">⚡ Canlı Yayınla</button>
+                <button type="button" class="btn sm" data-act="clear-pdf-preview">İptal</button>
+              </div>
+            </div>
+            <div style="max-height:240px; overflow-y:auto;">
+              <table class="ad-table">
+                ${state.pdfPreview.slice(0, 20).map(q => `<tr><td>S${q.num}</td><td>${esc(q.category)}</td><td>${esc((q.stem || "").slice(0, 65))}</td><td><strong>${esc(q.answer)}</strong></td></tr>`).join("")}
+              </table>
+            </div>
+          ` : ""}
+        </section>
+      </div>
+    `;
+  }
+
+  function viewSystem(qs) {
+    const issues = validate(qs);
+    const errs = issues.filter(i => i.lvl === "err");
+    const warns = issues.filter(i => i.lvl === "warn");
+
+    return `
+      <div class="ad-top">
+        <div><h1>Kalite Kontrol &amp; Sistem</h1><div class="ad-sub">Firebase Projesi: <strong>ahsen-yokdil-fen</strong> (europe-west3 · Firestore Standard)</div></div>
+      </div>
+
+      <div class="ad-cards">
+        <div class="ad-card ${errs.length ? "warn" : "good"}"><div class="n">${errs.length}</div><div class="l">Kritik hata</div></div>
+        <div class="ad-card"><div class="n">${warns.length}</div><div class="l">Eksik açıklama / uyarı</div></div>
+        <div class="ad-card"><div class="n">${qs.length}</div><div class="l">Toplam soru</div></div>
+        <div class="ad-card"><div class="n">${state.events.length}</div><div class="l">Kayıtlı canlı olay</div></div>
+      </div>
+
+      <div class="ad-grid2">
+        <section class="panel-box">
+          <h2>Ahsen'in Ekranlarını Önizle</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
             <a class="btn" href="index.html?view=mobile" target="_blank">📱 Telefon</a>
             <a class="btn" href="index.html?view=tablet" target="_blank">📲 Tablet</a>
-            <a class="btn" href="index.html?view=desktop" target="_blank">🖥 Bilgisayar</a>
+            <a class="btn" href="index.html?view=desktop" target="_blank">🖥 Masaüstü</a>
           </div>
-          <div class="ad-sub" style="margin-top:8px;">Ahsen'in uygulamasında yönetim, stüdyo veya PDF yükleme gibi geliştirici araçları yoktur; hepsi bu sayfadadır.</div>
-        </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn sm" href="https://console.firebase.google.com/project/ahsen-yokdil-fen/firestore" target="_blank" rel="noopener">Firebase Firestore ↗</a>
+            <a class="btn sm" href="https://github.com/hafizbasem/yokdil-fen-atolyesi" target="_blank" rel="noopener">GitHub Repo ↗</a>
+            <button type="button" class="btn sm danger" data-act="clear-events">Olay Geçmişini Temizle</button>
+          </div>
+        </section>
+
+        <section class="panel-box">
+          <h2>Veri Sağlığı</h2>
+          ${errs.length
+            ? `<div style="display:grid; gap:6px;">${errs.map(i => `<div class="ad-issue err">⛔ ${esc(i.msg)}</div>`).join("")}</div>`
+            : `<div class="ad-issue" style="border-color:var(--ok-border); background:var(--ok-bg);">✅ Hiç kritik hata yok! Tüm sorularda 5 şık ve geçerli doğru cevap mevcut.</div>`}
+          ${warns.length ? `<div style="margin-top:10px; max-height:220px; overflow-y:auto; display:grid; gap:5px;">${warns.slice(0, 60).map(i => `<div class="ad-issue warn">⚠ ${esc(i.msg)}</div>`).join("")}</div>` : ""}
+        </section>
       </div>
-      <div class="panel-box"><h2>Güncelleme Adımları</h2>
-        <ol style="line-height:1.9; margin:0; padding-left:20px; font-size:.86rem;">
-          <li>İçerik Yönetimi'nden dosyayı indir (veya PDF'yi <code>OYSM</code> klasörüne bırak).</li>
-          <li>Dosyayı ilgili klasöre koy (<code>js/data/</code> ya da <code>js/data/sets/</code>).</li>
-          <li><code>GUNCELLE_YAYINLA.bat</code> dosyasına çift tıkla.</li>
-          <li>~30 sn sonra canlı site güncellenir; Ahsen'in uygulamasında "Yenile" bildirimi çıkar.</li>
-        </ol>
-      </div>
-      <div class="panel-box"><h2>Bağlantılar</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a class="btn" href="https://hafizbasem.github.io/yokdil-fen-atolyesi/" target="_blank">Canlı Site ↗</a>
-          <a class="btn" href="https://github.com/hafizbasem/yokdil-fen-atolyesi" target="_blank">GitHub Repo ↗</a>
-          <a class="btn" href="https://github.com/hafizbasem/yokdil-fen-atolyesi/commits/main" target="_blank">Değişiklik Geçmişi ↗</a>
-        </div>
-        <div class="ad-sub" style="margin-top:10px;">Güvenlik notu: Bu sayfa herkese açık adreste durur; PIN yalnızca bu cihazda kilit görevi görür ve içerik zaten herkese açık olduğundan kişisel veri içermez. Ahsen'in ilerleme verisi yalnızca sen yüklediğinde, bu tarayıcıda saklanır.</div>
-        <div style="margin-top:10px;"><button class="btn sm" data-act="lock">🔒 Kilitle</button> <button class="btn sm" data-act="reset-pin">PIN'i sıfırla</button></div>
-      </div>`;
+    `;
   }
 
-  // ---------- Kabuk ----------
   function render() {
-    if (!sessionStorage.getItem(KEYS.sess)) return renderGate();
+    if (!state.authReady) return;
+    if (!state.authorized) { renderAuthGate(); return; }
+
     const qs = allQuestions();
-    const errCount = validate(qs).filter((i) => i.lvl === "err").length;
+    const cfg = cfgNow();
+    const m = computeMetrics(qs);
+    const errs = validate(qs).filter(i => i.lvl === "err").length;
+
     const tabs = [
-      ["overview", "Genel Bakış"], ["progress", "Ahsen'in İlerlemesi"], ["questions", "Sorular"],
-      ["quality", "Kalite Kontrol"], ["manage", "İçerik Yönetimi"], ["release", "Yayın & Bakım"]
+      ["live", "Canlı İzleme", m.isOnline ? `<span class="ad-badge ok">AKTİF</span>` : ""],
+      ["progress", "Ahsen'in İlerlemesi", `<span class="ad-badge accent">${m.recs.length}</span>`],
+      ["config", "Günün Notu & Ayarlar", ""],
+      ["questions", "Sorular (Canlı)", `<span class="ad-badge accent">${qs.length}</span>`],
+      ["add", "+ Canlı Soru / PDF", ""],
+      ["system", "Kalite & Sistem", `<span class="ad-badge ${errs ? "" : "ok"}">${errs || "✓"}</span>`]
     ];
-    const view = { overview: viewOverview, progress: viewProgress, questions: viewQuestions, quality: viewQuality, manage: viewManage, release: viewRelease }[state.tab]();
+
+    let body = "";
+    if (state.tab === "live") body = viewLive(qs, m, cfg);
+    else if (state.tab === "progress") body = viewProgress(qs, m, cfg);
+    else if (state.tab === "config") body = viewConfig(cfg);
+    else if (state.tab === "questions") body = viewQuestions(qs);
+    else if (state.tab === "add") body = viewAdd(qs);
+    else body = viewSystem(qs);
+
     root.innerHTML = `
       <div class="ad-shell">
         <aside class="ad-side">
-          <div class="ad-brand">Yönetim<small>Ahsen Atölyesi · Basem</small></div>
-          ${tabs.map(([id, l]) => `<button class="ad-nav ${state.tab === id ? "active" : ""}" data-tab="${id}"><span>${l}</span>${id === "quality" ? `<span class="ad-badge ${errCount ? "" : "ok"}">${errCount ? errCount : "✓"}</span>` : ""}</button>`).join("")}
+          <div class="ad-brand">Canlı Yönetim<small>Ahsen · YÖKDİL Fen</small></div>
+          ${tabs.map(([id, lbl, badge]) => `
+            <button type="button" class="ad-nav${state.tab === id ? " active" : ""}" data-tab="${id}">
+              <span>${lbl}</span>${badge}
+            </button>
+          `).join("")}
+          <div class="ad-side-foot">
+            <div><span class="ad-live-pill" style="font-size:0.62rem;"><span class="ad-dot"></span> ${esc(state.user?.email || "Basem")}</span></div>
+            <button type="button" class="btn sm" data-act="signout">Çıkış Yap</button>
+          </div>
         </aside>
-        <main class="ad-main">${view}</main>
-      </div>`;
+        <main class="ad-main">${body}</main>
+      </div>
+    `;
   }
 
-  // ---------- Olaylar ----------
+  // ---------- Event Delegation ----------
   document.addEventListener("click", async (e) => {
     const t = e.target;
-    const tab = t.closest("[data-tab]");
-    if (tab) { e.preventDefault(); state.tab = tab.getAttribute("data-tab"); render(); window.scrollTo(0, 0); return; }
-    const op = t.closest("[data-open]");
-    if (op) { const id = op.getAttribute("data-open"); state.open.has(id) ? state.open.delete(id) : state.open.add(id); render(); return; }
-    if (t.closest("[data-more]")) { state.f.limit += 50; render(); return; }
-    const del = t.closest("[data-del-draft]");
-    if (del) { state.drafts.splice(Number(del.getAttribute("data-del-draft")), 1); jset(KEYS.draft, state.drafts); render(); return; }
-    const a = t.closest("[data-act]");
-    if (!a) return;
-    const act = a.getAttribute("data-act");
-    const val = (id) => (document.getElementById(id) || {}).value || "";
-    if (act === "load-text") loadFromText(val("progText"));
-    else if (act === "load-local") {
-      const raw = jget("ahsen_yokdil_v3", null);
-      if (!raw) return toast("Bu tarayıcıda uygulama verisi yok");
-      state.progress = normalizeProgress(raw, "Bu cihazın tarayıcısı"); jset(KEYS.prog, state.progress); render();
-    }
-    else if (act === "clear-prog") { state.progress = null; localStorage.removeItem(KEYS.prog); render(); }
-    else if (act === "dl-config") {
-      const cfg = JSON.parse(JSON.stringify(CFG));
-      cfg.personalNoteTitle = val("cfNoteTitle"); cfg.personalNote = val("cfNote");
-      cfg.welcomeSubtitle = val("cfWelcome"); cfg.whatsNewText = val("cfNews"); cfg.whatsNewVersion = val("cfNewsV");
-      cfg.dailyGoal = Number(val("cfGoal")) || 10; cfg.targetScore = Number(val("cfTarget")) || 75;
-      if (cfg.personalNote !== CFG.personalNote || cfg.personalNoteTitle !== CFG.personalNoteTitle) cfg.noteVersion = new Date().toISOString().slice(0, 10) + "-" + Math.floor(Math.random() * 900 + 100);
-      download("ahsen-config.js", buildConfigFile(cfg));
-      toast("ahsen-config.js indirildi → js/data/ içine koy");
-    }
-    else if (act === "add-draft") {
-      const opts = { A: val("dqA").trim(), B: val("dqB").trim(), C: val("dqC").trim(), D: val("dqD").trim(), E: val("dqE").trim() };
-      const stem = val("dqStem").trim();
-      if (!stem || Object.values(opts).some((x) => !x)) return toast("Soru kökü ve 5 şık da gerekli");
-      const q = { id: "ahsen-" + Date.now(), sourceId: val("dqSrc"), num: allQuestions().length + state.drafts.length + 1, category: val("dqCat"), stem, options: opts, answer: val("dqAns"), hint: val("dqHint") || `Doğru cevap ${val("dqAns")}.` };
-      const p = val("dqPassage").trim(); if (p) q.passage = p;
-      state.drafts.push(q); jset(KEYS.draft, state.drafts); toast("Taslağa eklendi"); render();
-    }
-    else if (act === "dl-extra") { download("extra-pdfs.js", buildExtraFile()); toast("extra-pdfs.js indirildi → js/data/sets/ içine koy"); }
-    else if (act === "clear-drafts") { if (confirm("Tüm taslaklar silinsin mi?")) { state.drafts = []; jset(KEYS.draft, []); render(); } }
-    else if (act === "check-live") {
-      try {
-        const r = await fetch("sw.js?_=" + Date.now(), { cache: "no-store" });
-        const txt = await r.text();
-        const m = txt.match(/APP_VERSION\s*=\s*"([^"]+)"/);
-        state.live = { ok: r.ok, msg: r.ok ? `Bu adreste yayında olan sürüm: ${m ? m[1] : "bilinmiyor"}` : `Sunucu yanıtı: ${r.status}` };
-      } catch (err) { state.live = { ok: false, msg: "Ulaşılamadı: " + err.message }; }
+    const Cloud = window.Yokdil && window.Yokdil.Cloud;
+    const Admin = Cloud && Cloud.Admin;
+
+    const tabBtn = t.closest("[data-tab]");
+    if (tabBtn) {
+      e.preventDefault();
+      state.tab = tabBtn.getAttribute("data-tab");
+      state.editingQ = null;
       render();
+      window.scrollTo(0, 0);
+      return;
     }
-    else if (act === "lock") { sessionStorage.removeItem(KEYS.sess); render(); }
-    else if (act === "reset-pin") { if (confirm("PIN silinsin ve yeniden belirlensin mi?")) { localStorage.removeItem(KEYS.pin); sessionStorage.removeItem(KEYS.sess); render(); } }
+
+    const openRow = t.closest("[data-open-q]");
+    if (openRow) {
+      const id = openRow.getAttribute("data-open-q");
+      if (state.openQ.has(id)) state.openQ.delete(id);
+      else state.openQ.add(id);
+      render();
+      return;
+    }
+    if (t.closest("[data-more-q]")) { state.f.limit += 60; render(); return; }
+
+    // Question Live Actions
+    const startEd = t.closest("[data-start-edit]");
+    if (startEd) { state.editingQ = startEd.getAttribute("data-start-edit"); render(); return; }
+    if (t.closest("[data-cancel-edit]")) { state.editingQ = null; render(); return; }
+
+    const saveEd = t.closest("[data-save-edit]");
+    if (saveEd && Admin) {
+      const qid = saveEd.getAttribute("data-save-edit");
+      const isCustom = saveEd.getAttribute("data-is-custom") === "1";
+      const patch = {
+        stem: (document.getElementById("edStem")?.value || "").trim(),
+        answer: document.getElementById("edAns")?.value || "A",
+        clue: (document.getElementById("edClue")?.value || "").trim(),
+        hint: (document.getElementById("edHint")?.value || "").trim(),
+        turkishTranslation: (document.getElementById("edTr")?.value || "").trim()
+      };
+      try {
+        if (isCustom) {
+          const orig = state.customQuestions.find(x => x.id === qid) || {};
+          await Admin.saveCustomQuestion({ ...orig, ...patch, id: qid }, true);
+        } else {
+          await Admin.saveQuestionOverride(qid, patch);
+        }
+        state.editingQ = null;
+        toast("Soru canlı olarak güncellendi!");
+        render();
+      } catch (err) { toast("Kaydedilemedi: " + err.message); }
+      return;
+    }
+
+    const hideBtn = t.closest("[data-toggle-hide]");
+    if (hideBtn && Admin) {
+      const qid = hideBtn.getAttribute("data-toggle-hide");
+      const isCustom = hideBtn.getAttribute("data-is-custom") === "1";
+      const nextHidden = hideBtn.getAttribute("data-cur-hidden") !== "1";
+      try {
+        if (isCustom) {
+          const orig = state.customQuestions.find(x => x.id === qid) || {};
+          await Admin.saveCustomQuestion({ ...orig, id: qid, hidden: nextHidden }, true);
+        } else {
+          await Admin.saveQuestionOverride(qid, { hidden: nextHidden });
+        }
+        toast(nextHidden ? "Soru Ahsen'den canlı gizlendi" : "Soru tekrar görünür yapıldı");
+      } catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
+    const clrOv = t.closest("[data-clear-override]");
+    if (clrOv && Admin) {
+      try {
+        await Admin.clearQuestionOverride(clrOv.getAttribute("data-clear-override"));
+        toast("Soru orijinal haline döndü");
+      } catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
+    const delC = t.closest("[data-del-custom]");
+    if (delC && Admin) {
+      if (!confirm("Bu canlı soru kalıcı olarak silinsin mi?")) return;
+      try {
+        await Admin.deleteCustomQuestion(delC.getAttribute("data-del-custom"));
+        toast("Soru canlı veritabanından silindi");
+      } catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
+    const resetQ = t.closest("[data-reset-q]");
+    if (resetQ && Admin) {
+      const qid = resetQ.getAttribute("data-reset-q");
+      try {
+        await Admin.updateStudyState(s => {
+          if (s.answers) delete s.answers[qid];
+          if (s.eliminated) delete s.eliminated[qid];
+          return s;
+        });
+        toast("Soru Ahsen'in cihazında yeniden çözülebilir hale getirildi!");
+      } catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
+    const actBtn = t.closest("[data-act]");
+    if (!actBtn || !Admin) return;
+    const act = actBtn.getAttribute("data-act");
+    const val = (id) => (document.getElementById(id) || {}).value || "";
+
+    if (act === "google-signin") {
+      state.authError = "";
+      try { await Admin.signInGoogle(false); }
+      catch (err) { state.authError = err.message; render(); }
+    } else if (act === "google-signin-redirect") {
+      state.authError = "";
+      try { await Admin.signInGoogle(true); }
+      catch (err) { state.authError = err.message; render(); }
+    } else if (act === "signout") {
+      await Admin.signOut();
+    } else if (act === "quick-send-note") {
+      const cfg = cfgNow();
+      try {
+        await Admin.saveConfig({
+          ...cfg,
+          personalNoteTitle: val("qNoteTitle").trim() || "Basem'den Günün Notu",
+          personalNote: val("qNoteBody").trim(),
+          noteVersion: "live-" + Date.now()
+        });
+        toast("Not Ahsen'in ekranına anında gönderildi ✨");
+      } catch (err) { toast("Gönderilemedi: " + err.message); }
+    } else if (act === "save-live-config") {
+      const prev = cfgNow();
+      const noteChanged = val("cfNote").trim() !== (prev.personalNote || "").trim() || val("cfNoteTitle").trim() !== (prev.personalNoteTitle || "").trim();
+      try {
+        await Admin.saveConfig({
+          personalNoteTitle: val("cfNoteTitle").trim(),
+          personalNote: val("cfNote").trim(),
+          noteVersion: noteChanged ? ("live-" + Date.now()) : (prev.noteVersion || "live-1"),
+          welcomeSubtitle: val("cfWelcome").trim(),
+          whatsNewVersion: val("cfNewsV").trim(),
+          whatsNewText: val("cfNews").trim(),
+          dailyGoal: Number(val("cfGoal")) || 10,
+          targetScore: Number(val("cfTarget")) || 75
+        });
+        toast("Tüm ayarlar anında canlı yayınlandı ⚡");
+      } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "push-single-q") {
+      const opts = { A: val("nqA").trim(), B: val("nqB").trim(), C: val("nqC").trim(), D: val("nqD").trim(), E: val("nqE").trim() };
+      const stem = val("nqStem").trim();
+      if (!stem || Object.values(opts).some(x => !x)) return toast("Soru kökü ve A–E tüm şıklar gerekli");
+      const q = {
+        id: "live-" + Date.now(),
+        sourceId: val("nqSrc"),
+        num: allQuestions().length + 1,
+        category: val("nqCat"),
+        stem,
+        options: opts,
+        answer: val("nqAns") || "A",
+        clue: val("nqClue").trim() || undefined,
+        hint: val("nqHint").trim() || `Doğru cevap ${val("nqAns") || "A"}.`,
+        turkishTranslation: val("nqTr").trim() || undefined,
+        passage: val("nqPassage").trim() || undefined
+      };
+      try {
+        await Admin.saveCustomQuestion(q, false);
+        toast("Yeni soru canlı veritabanına eklendi! Ahsen hemen görebilir ⚡");
+        state.tab = "questions";
+        render();
+      } catch (err) { toast("Eklenemedi: " + err.message); }
+    } else if (act === "push-pdf-batch") {
+      if (!state.pdfPreview.length) return;
+      try {
+        const n = await Admin.batchSaveCustomQuestions(state.pdfPreview);
+        state.pdfPreview = [];
+        toast(`${n} yeni ÖSYM sorusu canlı veritabanına yüklendi ⚡`);
+        state.tab = "questions";
+        render();
+      } catch (err) { toast("Yükleme hatası: " + err.message); }
+    } else if (act === "clear-pdf-preview") {
+      state.pdfPreview = [];
+      render();
+    } else if (act === "clear-mistakes") {
+      if (!confirm("Ahsen'in Tekrar Kutusu temizlensin mi?")) return;
+      try {
+        await Admin.updateStudyState(s => { s.mistakeBox = {}; return s; });
+        toast("Tekrar kutusu temizlendi");
+      } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "reset-all-progress") {
+      if (!confirm("DİKKAT: Ahsen'in TÜM cevapları, notları ve kelime defteri sıfırlansın mı?")) return;
+      try {
+        await Admin.updateStudyState(() => ({
+          answers: {}, eliminated: {}, bookmarks: {}, notes: {}, highlights: {},
+          mistakeBox: {}, vocabDeck: [], dailyCounts: {}, catTimes: {},
+          seenNoteVersion: "", seenWhatsNew: "", theme: "paper", fontScale: "md",
+          autoNext: false, soundOn: true, hapticsOn: true, tabletFlip: false,
+          elapsedSec: 0, presence: {}
+        }));
+        toast("Tüm ilerleme sıfırlandı");
+      } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "export-study-json") {
+      const blob = new Blob([JSON.stringify(state.study || {}, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ahsen-canli-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast("Canlı yedek indirildi");
+    } else if (act === "clear-events") {
+      if (!confirm("Tüm canlı olay akışı temizlensin mi?")) return;
+      try {
+        const n = await Admin.clearActivityEvents();
+        toast(`${n} olay kaydı temizlendi`);
+      } catch (err) { toast("Hata: " + err.message); }
+    }
   });
 
+  // Filters & Live PDF File Upload
   document.addEventListener("input", (e) => {
     const f = e.target.getAttribute && e.target.getAttribute("data-f");
     if (!f) return;
-    state.f[f] = e.target.value; state.f.limit = 50;
+    state.f[f] = e.target.value;
+    state.f.limit = 60;
     const pos = e.target.selectionStart;
     render();
-    if (f === "text") { const el = document.querySelector('[data-f="text"]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } }
-  });
-  document.addEventListener("change", async (e) => {
-    if (e.target.getAttribute && e.target.getAttribute("data-f") && e.target.tagName === "SELECT") { /* handled by input */ }
-    if (e.target.id === "progFile") {
-      const file = e.target.files[0]; if (file) loadFromText(await file.text());
-    }
-    if (e.target.id === "draftFile") {
-      const st = document.getElementById("draftStatus");
-      try {
-        st.textContent = "Okunuyor...";
-        const qs = await Y.PdfImporter.parseFiles(e.target.files, (m) => { st.textContent = m; });
-        const known = new Set([...allQuestions().map((q) => q.id), ...state.drafts.map((q) => q.id)]);
-        const fresh = qs.filter((q) => !known.has(q.id));
-        state.drafts.push(...fresh); jset(KEYS.draft, state.drafts);
-        toast(`${fresh.length} yeni soru taslağa eklendi`); render();
-      } catch (err) { st.textContent = "Hata: " + err.message; }
+    if (f === "text") {
+      const el = document.querySelector('[data-f="text"]');
+      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} }
     }
   });
 
-  render();
+  document.addEventListener("change", async (e) => {
+    if (e.target && e.target.id === "livePdfInput") {
+      const stEl = document.getElementById("livePdfStatus");
+      if (stEl) stEl.textContent = "PDF ayrıştırılıyor...";
+      try {
+        const parsed = await window.Yokdil.PdfImporter.parseFiles(e.target.files, (m) => { if (stEl) stEl.textContent = m; });
+        const existingIds = new Set(allQuestions().map(q => q.id));
+        state.pdfPreview = parsed.filter(q => q && q.id && !existingIds.has(q.id));
+        toast(`${state.pdfPreview.length} yeni soru bulundu`);
+        render();
+      } catch (err) {
+        if (stEl) stEl.textContent = "Hata: " + err.message;
+      }
+      e.target.value = "";
+    }
+  });
+
+  // Periodic UI tick to keep "X sn önce" / online status fresh
+  setInterval(() => {
+    if (state.authorized && state.tab === "live" && !document.activeElement?.matches("input,textarea")) {
+      render();
+    }
+  }, 20000);
+
+  // ---------- Boot Firebase Auth & Live Subscriptions ----------
+  function bootAdmin() {
+    const Cloud = window.Yokdil && window.Yokdil.Cloud;
+    if (!Cloud || !Cloud.Admin) return;
+
+    Cloud.Admin.onAuth(({ authorized, wrongEmail, user }) => {
+      state.authReady = true;
+      state.authorized = authorized;
+      state.user = user || null;
+      if (wrongEmail) state.authError = `Yetkisiz hesap (${wrongEmail}). Yalnızca ${Cloud.Admin.ADMIN_EMAIL} girebilir.`;
+
+      if (unsubAll) { unsubAll(); unsubAll = null; }
+
+      if (authorized) {
+        state.connected = true;
+        unsubAll = Cloud.Admin.subscribeAll({
+          onStudy: (d) => { state.study = d; render(); },
+          onEvents: (arr) => { state.events = arr; render(); },
+          onConfig: (c) => { state.liveConfig = c; if (!document.activeElement?.matches("input,textarea")) render(); },
+          onCustomQuestions: (arr) => { state.customQuestions = arr; render(); },
+          onOverrides: (map) => { state.overrides = map; render(); },
+          onError: (name, err) => { console.warn("Firestore stream error:", name, err); }
+        });
+      }
+      render();
+    });
+  }
+
+  if (window.Yokdil && window.Yokdil.Cloud) bootAdmin();
+  else window.addEventListener("yokdil:cloud-ready", bootAdmin, { once: true });
 })();
