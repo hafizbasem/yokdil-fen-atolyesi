@@ -30,6 +30,9 @@ service cloud.firestore {
     //     - hiddenSources: list (<= 50 items) or null
     //     - customMission: map (<= 15 keys; title, message, sourceId, category, count, active, sentAt, id) or null
     //     - customGlossary: map (<= 500 keys; { word: [tr, pos] }) or null
+    //     - customSources: map (<= 40 keys; Admin-managed custom PDF/set metadata) or null
+    //     - maintenanceMode: bool or null
+    //     - maintenanceMessage: string (<= 500 chars) or null
     //     - updatedAt: timestamp (reasonable range)
     //     - updatedBy: string (<= 200 chars; non-PII display label recommended)
     //
@@ -101,6 +104,44 @@ service cloud.firestore {
     //     - qid, qLabel, category, chosen, status, detail: string (<= 500 chars) or null
     //     - correct: bool or string (<= 10 chars) or null
     //     - secSpent: number (0..86400) or null
+    //     - createdAt: timestamp (immutable once set)
+    //
+    // Collection: ahsen_exams/{examId}
+    //   Read: Authenticated (Ahsen & Basem see Mini Deneme score progression)
+    //   Create: Authenticated (strict schema & range bounds)
+    //   Update/Delete: Admin only (update validates schema & preserves createdAt)
+    //   Required Fields:
+    //     - total: number (1..200)
+    //     - ok: number (0..200)
+    //     - score: number (0..100)
+    //     - device: string (1..40 chars)
+    //   Optional Fields:
+    //     - sourceLabel: string (<= 200 chars) or null
+    //     - err: number (0..200) or null
+    //     - blank: number (0..200) or null
+    //     - durationSec: number (0..86400) or null
+    //     - createdAt: timestamp (immutable once set)
+    //
+    // Collection: ahsen_drawings/{qid}
+    //   Read: Authenticated (cross-device S-Pen / finger scratchpad strokes)
+    //   Create/Update: Authenticated (strict schema & size limits; qid immutable on update)
+    //   Delete: Admin or Authenticated (supports Ahsen's Clear button)
+    //   Required Fields:
+    //     - qid: string (1..120 chars; immutable once set)
+    //     - strokesJson: string (<= 120000 chars)
+    //     - strokeCount: number (0..50)
+    //   Optional Fields:
+    //     - updatedAt: timestamp
+    //
+    // Collection: ahsen_snapshots/{snapId}
+    //   Read/Create/Update/Delete: Admin only (private point-in-time cloud backup vault)
+    //   Required Fields:
+    //     - label: string (1..200 chars)
+    //     - snapshotJson: string (<= 900000 chars)
+    //   Optional Fields:
+    //     - answeredCount: number (0..50000)
+    //     - correctCount: number (0..50000)
+    //     - vocabCount: number (0..5000)
     //     - createdAt: timestamp (immutable once set)
     //
     // ===============================================================
@@ -282,6 +323,9 @@ service cloud.firestore {
                'hiddenSources',
                'customMission',
                'customGlossary',
+               'customSources',
+               'maintenanceMode',
+               'maintenanceMessage',
                'updatedAt',
                'updatedBy'
              ]) &&
@@ -296,6 +340,9 @@ service cloud.firestore {
              isValidNullableList(data, 'hiddenSources', 50) &&
              isValidOptionalCustomMission(data, 'customMission') &&
              isValidNullableMap(data, 'customGlossary', 500) &&
+             isValidNullableMap(data, 'customSources', 40) &&
+             isValidNullableBool(data, 'maintenanceMode') &&
+             isValidNullableString(data, 'maintenanceMessage', 500) &&
              isValidOptionalTimestamp(data, 'updatedAt') &&
              isValidNullableString(data, 'updatedBy', 200);
     }
@@ -491,6 +538,62 @@ service cloud.firestore {
              isValidOptionalTimestamp(data, 'createdAt');
     }
 
+    function isValidAhsenExam(data) {
+      return hasOnlyAllowedFields(data, [
+               'sourceLabel',
+               'total',
+               'ok',
+               'err',
+               'blank',
+               'score',
+               'durationSec',
+               'device',
+               'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['total', 'ok', 'score', 'device']) &&
+             data.total is number && data.total >= 1 && data.total <= 200 &&
+             data.ok is number && data.ok >= 0 && data.ok <= 200 &&
+             isValidNullableNumber(data, 'err', 0, 200) &&
+             isValidNullableNumber(data, 'blank', 0, 200) &&
+             data.score is number && data.score >= 0 && data.score <= 100 &&
+             isValidNullableNumber(data, 'durationSec', 0, 86400) &&
+             isValidNullableString(data, 'sourceLabel', 200) &&
+             data.device is string && data.device.size() >= 1 && data.device.size() <= 40 &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidAhsenDrawing(data) {
+      return hasOnlyAllowedFields(data, [
+               'qid',
+               'strokesJson',
+               'strokeCount',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields(data, ['qid', 'strokesJson', 'strokeCount']) &&
+             data.qid is string && data.qid.size() >= 1 && data.qid.size() <= 120 &&
+             data.strokesJson is string && data.strokesJson.size() <= 120000 &&
+             data.strokeCount is number && data.strokeCount >= 0 && data.strokeCount <= 50 &&
+             isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidAhsenSnapshot(data) {
+      return hasOnlyAllowedFields(data, [
+               'label',
+               'answeredCount',
+               'correctCount',
+               'vocabCount',
+               'snapshotJson',
+               'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['label', 'snapshotJson']) &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 200 &&
+             isValidOptionalNumber(data, 'answeredCount', 0, 50000) &&
+             isValidOptionalNumber(data, 'correctCount', 0, 50000) &&
+             isValidOptionalNumber(data, 'vocabCount', 0, 5000) &&
+             data.snapshotJson is string && data.snapshotJson.size() <= 900000 &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -542,6 +645,39 @@ service cloud.firestore {
       allow create: if isAuthenticated() && isValidAhsenEvent(request.resource.data);
       allow update: if isAdmin() &&
                        isValidAhsenEvent(request.resource.data) &&
+                       immutableFieldUnchanged('createdAt');
+      allow delete: if isAdmin();
+    }
+
+    // Mini Deneme score history shared between Ahsen and Basem.
+    // Authenticated read & append-only create; Admin-only update/delete.
+    match /ahsen_exams/{examId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidAhsenExam(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidAhsenExam(request.resource.data) &&
+                       immutableFieldUnchanged('createdAt');
+      allow delete: if isAdmin();
+    }
+
+    // Cross-device S-Pen / finger scratchpad strokes per question.
+    // Authenticated read/create/update (strict schema & size limits) and delete (Clear button).
+    match /ahsen_drawings/{qid} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidAhsenDrawing(request.resource.data);
+      allow update: if isAuthenticated() &&
+                       isValidAhsenDrawing(request.resource.data) &&
+                       immutableFieldUnchanged('qid');
+      allow delete: if isAdmin() || isAuthenticated();
+    }
+
+    // Point-in-time cloud backup snapshots of Ahsen's study progress.
+    // Strictly Admin-only backup vault (private & tamper-proof).
+    match /ahsen_snapshots/{snapId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidAhsenSnapshot(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidAhsenSnapshot(request.resource.data) &&
                        immutableFieldUnchanged('createdAt');
       allow delete: if isAdmin();
     }

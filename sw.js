@@ -1,5 +1,5 @@
 /* Ahsen · YÖKDİL Fen Atölyesi — Network-First (Data) + SWR (Assets) Service Worker */
-const APP_VERSION = "v4.1.0";
+const APP_VERSION = "v4.2.0";
 const CACHE_NAME = `ahsen-yokdil-${APP_VERSION}`;
 
 const CORE_ASSETS = [

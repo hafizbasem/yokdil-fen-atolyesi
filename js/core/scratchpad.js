@@ -28,11 +28,34 @@ window.Yokdil.Scratchpad = (function () {
     catch (e) { return []; }
   }
 
-  function saveStrokes(qid, strokes) {
+  function saveStrokes(qid, strokes, skipCloud) {
     try {
       if (!strokes.length) localStorage.removeItem(STORAGE_PREFIX + qid);
       else localStorage.setItem(STORAGE_PREFIX + qid, JSON.stringify(strokes.slice(-40)));
     } catch (e) {}
+    if (!skipCloud && window.Yokdil.Cloud && typeof window.Yokdil.Cloud.saveDrawing === "function") {
+      window.Yokdil.Cloud.saveDrawing(qid, strokes.slice(-40));
+    }
+  }
+
+  function hydrateCloudDrawings(map) {
+    if (!map || typeof map !== "object") return;
+    let updatedAny = false;
+    Object.entries(map).forEach(([qid, jsonStr]) => {
+      try {
+        const cur = localStorage.getItem(STORAGE_PREFIX + qid);
+        if (cur !== jsonStr) {
+          localStorage.setItem(STORAGE_PREFIX + qid, jsonStr);
+          updatedAny = true;
+        }
+      } catch (e) {}
+    });
+    if (updatedAny) {
+      document.querySelectorAll("canvas.scratch-canvas[data-scratch-qid]").forEach(cv => {
+        const qid = cv.getAttribute("data-scratch-qid");
+        if (qid && map[qid]) redraw(cv, loadStrokes(qid));
+      });
+    }
   }
 
   function redraw(canvas, strokes) {
@@ -111,5 +134,5 @@ window.Yokdil.Scratchpad = (function () {
     canvas._clear = () => { strokes = []; saveStrokes(qid, strokes); redraw(canvas, strokes); };
   }
 
-  return { PENS, setPen, attach, loadStrokes };
+  return { PENS, setPen, attach, loadStrokes, hydrateCloudDrawings };
 })();

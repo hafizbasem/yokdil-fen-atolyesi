@@ -480,6 +480,35 @@ window.Yokdil.Parts = (function () {
     `;
   }
 
+  function examTrendHtml(exams, target) {
+    if (!Array.isArray(exams) || !exams.length) return "";
+    const chrono = exams.slice(0, 12).reverse();
+    const w = 320, h = 84, pad = 12;
+    const pts = chrono.map((e, i) => {
+      const x = chrono.length === 1 ? w / 2 : pad + (i / (chrono.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((Math.max(0, Math.min(100, e.score || 0)) / 100) * (h - pad * 2));
+      return { x: +x.toFixed(1), y: +y.toFixed(1), e };
+    });
+    const ty = (h - pad - ((Math.min(100, target || 75) / 100) * (h - pad * 2))).toFixed(1);
+    const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+    return `
+      <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.84rem;">Deneme Puanı Gelişimin (Son ${chrono.length})</strong>
+          <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--rose);">Hedef çizgisi: ${target || 75}</span>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; max-height:92px; background:var(--bg); border:1px solid var(--border); border-radius:10px;">
+          <line x1="${pad}" y1="${ty}" x2="${w - pad}" y2="${ty}" stroke="var(--rose)" stroke-dasharray="4 4" stroke-width="1" opacity="0.6" />
+          ${pts.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` : ""}
+          ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.5"><title>${esc(p.e.sourceLabel)}: ${p.e.score} puan</title></circle>`).join("")}
+        </svg>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${exams.slice(0, 4).map(e => `<span class="tag">${esc(e.sourceLabel)} · <strong>${e.score}</strong> puan (${e.ok}/${e.total})</span>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
   function summaryPanelHtml(store, includeBackBtn) {
     const state = store.state;
     const list = store.getFilteredQuestions();
@@ -518,6 +547,7 @@ window.Yokdil.Parts = (function () {
           </div>
         </div>
         <div class="cat-grid">${catsHtml}</div>
+        ${examTrendHtml(state.examHistory, target)}
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${includeBackBtn ? `<button class="btn primary" data-action="close-summary">Sorulara Dön</button>` : ""}
@@ -568,9 +598,14 @@ window.Yokdil.Parts = (function () {
   }
 
   function customMissionCardHtml() {
-    const m = window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.customMission;
-    if (!m || !m.active) return "";
-    return `
+    const cfg = window.Yokdil.AHSEN_CONFIG || {};
+    const maint = cfg.maintenanceMode ? `
+      <div class="whatsnew-pill" style="border-color:var(--accent); background:var(--accent-soft);">
+        <div><strong>✨ Basem'den Duyuru:</strong> ${esc(cfg.maintenanceMessage || "Yeni sorular ekleniyor, birkaç dakika içinde güncellenecek.")}</div>
+      </div>
+    ` : "";
+    const m = cfg.customMission;
+    const mission = (m && m.active) ? `
       <section class="panel-box" style="border:1.5px solid var(--rose); background:linear-gradient(135deg, var(--rose-soft), var(--surface)); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
         <div style="min-width:0; flex:1;">
           <div style="font-family:var(--font-mono); font-size:0.67rem; text-transform:uppercase; color:var(--rose); font-weight:700; letter-spacing:0.06em;">✨ Basem'den Özel Görev</div>
@@ -579,7 +614,8 @@ window.Yokdil.Parts = (function () {
         </div>
         <button type="button" class="btn primary" data-action="start-mission">Göreve Başla →</button>
       </section>
-    `;
+    ` : "";
+    return maint + mission;
   }
 
   return {

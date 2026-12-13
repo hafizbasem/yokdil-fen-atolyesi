@@ -39,6 +39,9 @@
     customGlossary: {},
     customQuestions: [],
     overrides: {},
+    exams: [],
+    snapshots: [],
+    drawings: {},
     // UI state
     f: { src: "", cat: "", flag: "", text: "", limit: 60 },
     openQ: new Set(),
@@ -55,7 +58,7 @@
 
   function allQuestions() {
     const Y = window.Yokdil || {};
-    const SRC = (Y.AHSEN_CONFIG && Y.AHSEN_CONFIG.SOURCES) || {};
+    const SRC = { ...((Y.AHSEN_CONFIG && Y.AHSEN_CONFIG.SOURCES) || {}), ...((state.liveConfig && state.liveConfig.customSources) || {}) };
     const norm = (q, isCustom) => {
       const ov = !isCustom ? (state.overrides[q.id] || null) : null;
       const merged = ov ? {
@@ -349,14 +352,55 @@
       <div class="ad-top">
         <div>
           <h1>Ahsen'in Gerçek İlerlemesi</h1>
-          <div class="ad-sub">Cloud Firestore üzerinden otomatik okunuyor · Son güncelleme: ${esc(relTime(m.lastMs))}</div>
+          <div class="ad-sub">Cloud Firestore üzerinden otomatik okunuyor · Son güncelleme: ${esc(relTime(m.lastMs))} · ${Object.keys(state.drawings || {}).length} soruda S-Pen çizimi senkronlu</div>
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
-          <button type="button" class="btn sm" data-act="export-study-json">⬇ Yedek İndir (.json)</button>
+          <button type="button" class="btn sm primary" data-act="create-snapshot">📸 Bulut Yedeği Al</button>
+          <button type="button" class="btn sm" data-act="export-study-json">⬇ JSON İndir</button>
           <label class="btn sm" style="cursor:pointer;">⬆ JSON Geri Yükle<input type="file" id="restoreStudyInput" accept=".json" style="display:none;" /></label>
           ${m.mistakes.length ? `<button type="button" class="btn sm rose" data-act="clear-mistakes">Tekrar Kutusunu Temizle</button>` : ""}
           <button type="button" class="btn sm danger" data-act="reset-all-progress">İlerlemeyi Sıfırla</button>
         </div>
+      </div>
+
+      <div class="ad-grid2">
+        <section class="panel-box">
+          <h2>Mini Deneme Geçmişi &amp; Puan Gelişimi (${state.exams.length})</h2>
+          ${state.exams.length ? `
+            <table class="ad-table">
+              <tr><th>Tarih</th><th>Kaynak</th><th>Doğru</th><th>Puan</th><th></th></tr>
+              ${state.exams.slice(0, 12).map(ex => `
+                <tr>
+                  <td style="white-space:nowrap; font-size:0.74rem; color:var(--ink-muted);">${ex.createdAtMs ? new Date(ex.createdAtMs).toLocaleDateString("tr-TR") : "Yeni"}</td>
+                  <td>${esc(ex.sourceLabel)}<div style="font-size:0.7rem; color:var(--ink-muted);">${esc(ex.device || "")}${ex.durationSec ? ` · ${Math.round(ex.durationSec / 60)} dk` : ""}</div></td>
+                  <td>${ex.ok}/${ex.total}</td>
+                  <td><span class="ad-flag ${ex.score >= (cfg.targetScore || 75) ? "good" : "live"}">${ex.score}</span></td>
+                  <td><button type="button" class="btn sm" data-del-exam="${esc(ex._id)}" title="Kaydı sil">✕</button></td>
+                </tr>
+              `).join("")}
+            </table>
+          ` : `<div class="ad-sub">Ahsen henüz Mini Deneme tamamlamadı. Tamamladığı her denemenin puanı burada grafik ve tablo olarak birikecek.</div>`}
+        </section>
+
+        <section class="panel-box">
+          <h2>Bulut Yedek Noktaları (${state.snapshots.length})</h2>
+          <div class="ad-sub" style="margin-bottom:8px;">İstediğin an <strong>📸 Bulut Yedeği Al</strong> ile güvenli kayıt oluştur; tek tıkla o güne geri dönebilirsin.</div>
+          ${state.snapshots.length ? `
+            <table class="ad-table">
+              <tr><th>Yedek</th><th>Özet</th><th>İşlem</th></tr>
+              ${state.snapshots.slice(0, 10).map(sn => `
+                <tr>
+                  <td><strong>${esc(sn.label)}</strong><div style="font-size:0.7rem; color:var(--ink-muted);">${sn.createdAtMs ? new Date(sn.createdAtMs).toLocaleString("tr-TR") : ""}</div></td>
+                  <td style="font-size:0.76rem;">${sn.answeredCount || 0} soru · ${sn.correctCount || 0} doğru · ${sn.vocabCount || 0} kelime</td>
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="btn sm primary" data-restore-snap="${esc(sn._id)}">↺ Geri Yükle</button>
+                    <button type="button" class="btn sm" data-del-snap="${esc(sn._id)}">✕</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </table>
+          ` : `<div class="ad-sub">Henüz bulut yedeği alınmadı.</div>`}
+        </section>
       </div>
 
       <div class="ad-grid2">
@@ -446,7 +490,7 @@
   function viewConfig(qs, cfg) {
     const hiddenSet = new Set(cfg.hiddenSources || []);
     const srcMap = new Map();
-    const cfgSrcs = (window.Yokdil && window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.SOURCES) || {};
+    const cfgSrcs = { ...((window.Yokdil && window.Yokdil.AHSEN_CONFIG && window.Yokdil.AHSEN_CONFIG.SOURCES) || {}), ...(cfg.customSources || {}) };
     Object.values(cfgSrcs).forEach(s => srcMap.set(s.id, { id: s.id, label: s.label, type: s.type, count: 0 }));
     qs.forEach(q => {
       if (!srcMap.has(q.sourceId)) srcMap.set(q.sourceId, { id: q.sourceId, label: q._srcLabel, type: q._srcType, count: 0 });
@@ -512,8 +556,8 @@
 
       <div class="ad-grid2">
         <section class="panel-box">
-          <h2>Kaynak Görünürlük Kontrolü</h2>
-          <div class="ad-sub" style="margin-bottom:8px;">İstediğin kaynağı Ahsen'den geçici olarak gizleyebilir veya sınav haftası açabilirsin.</div>
+          <h2>Kaynak Görünürlük &amp; Canlı Yeni Kaynak Ekle</h2>
+          <div class="ad-sub" style="margin-bottom:8px;">İstediğin kaynağı Ahsen'den gizleyebilir veya yeni ÖSYM sınav kaynağı tanımlayabilirsin.</div>
           <table class="ad-table">
             <tr><th>Kaynak</th><th>Soru</th><th>Durum</th></tr>
             ${sources.map(s => {
@@ -525,6 +569,25 @@
               </tr>`;
             }).join("")}
           </table>
+          <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:10px; display:grid; gap:6px;">
+            <label class="ad-lbl">Yeni Canlı Kaynak Kartı Tanımla</label>
+            <div class="ad-row2">
+              <input id="csId" class="ad-input" placeholder="ID (ör. osym-2025-2)" />
+              <input id="csLabel" class="ad-input" placeholder="Kaynak Adı (ör. 2025-YÖKDİL/2 Fen)" />
+            </div>
+            <div class="ad-row2">
+              <input id="csUrl" class="ad-input" placeholder="Resmi link (https://www.osym.gov.tr/...)" />
+              <input id="csDesc" class="ad-input" placeholder="Kısa açıklama" />
+            </div>
+            <button type="button" class="btn sm primary" data-act="add-custom-source">+ Canlı Kaynak Kartı Ekle</button>
+          </div>
+          <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:10px; display:grid; gap:6px;">
+            <label class="ad-lbl">Canlı Duyuru / Mola Bandı (${cfg.maintenanceMode ? "AÇIK" : "KAPALI"})</label>
+            <input id="maintMsg" class="ad-input full" value="${esc(cfg.maintenanceMessage || "Yeni ÖSYM soruları yükleniyor, birkaç dakika içinde hazır olacak ✨")}" />
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn sm ${cfg.maintenanceMode ? "danger" : "rose"}" data-act="toggle-maint">${cfg.maintenanceMode ? "Duyuru Bandını Kapat" : "Duyuru Bandını Aç"}</button>
+            </div>
+          </div>
         </section>
 
         <section class="panel-box ad-form" style="align-content:start;">
@@ -595,7 +658,7 @@
             const st = r && r.revealed
               ? (r.status === "ok" ? `<span class="ad-flag good">doğru</span>` : r.status === "err" ? `<span class="ad-flag bad">yanlış (${esc(r.chosen || "-")})</span>` : `<span class="ad-flag">baktı</span>`)
               : `<span style="color:var(--ink-muted)">—</span>`;
-            const tags = `${q._isCustom ? `<span class="ad-flag live">CANLI</span>` : ""}${q._hasOverride ? `<span class="ad-flag">DÜZENLENDİ</span>` : ""}${q._hidden ? `<span class="ad-flag bad">GİZLİ</span>` : ""}`;
+            const tags = `${q._isCustom ? `<span class="ad-flag live">CANLI</span>` : ""}${q._hasOverride ? `<span class="ad-flag">DÜZENLENDİ</span>` : ""}${q._hidden ? `<span class="ad-flag bad">GİZLİ</span>` : ""}${state.drawings[q.id] ? `<span class="ad-flag good">✎ ÇİZİM</span>` : ""}`;
             const open = state.openQ.has(q.id);
             return `
               <tr class="clickable${q._hidden ? " is-hidden" : ""}" data-open-q="${esc(q.id)}">
@@ -899,6 +962,30 @@
       return;
     }
 
+    const delEx = t.closest("[data-del-exam]");
+    if (delEx && Admin) {
+      if (!confirm("Bu deneme kaydı silinsin mi?")) return;
+      try { await Admin.deleteExamResult(delEx.getAttribute("data-del-exam")); toast("Deneme kaydı silindi"); }
+      catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
+    const restSn = t.closest("[data-restore-snap]");
+    if (restSn && Admin) {
+      if (!confirm("Ahsen'in canlı ilerlemesi bu yedek noktasına geri yüklensin mi?")) return;
+      try { await Admin.restoreCloudSnapshot(restSn.getAttribute("data-restore-snap")); toast("Bulut yedeği başarıyla geri yüklendi ⚡"); }
+      catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
+    const delSn = t.closest("[data-del-snap]");
+    if (delSn && Admin) {
+      if (!confirm("Bu yedek noktası silinsin mi?")) return;
+      try { await Admin.deleteCloudSnapshot(delSn.getAttribute("data-del-snap")); toast("Yedek silindi"); }
+      catch (err) { toast("Hata: " + err.message); }
+      return;
+    }
+
     // Question Live Actions
     const startEd = t.closest("[data-start-edit]");
     if (startEd) { state.editingQ = startEd.getAttribute("data-start-edit"); render(); return; }
@@ -1132,6 +1219,34 @@
       a.download = `ahsen-canli-yedek-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       toast("Canlı yedek indirildi");
+    } else if (act === "create-snapshot") {
+      try {
+        const lbl = prompt("Yedek etiketi (isteğe bağlı):", `Yedek · ${new Date().toLocaleDateString("tr-TR")}`);
+        if (lbl === null) return;
+        await Admin.createCloudSnapshot(lbl.trim() || "Anlık Yedek");
+        toast("Bulut yedek noktası oluşturuldu 📸");
+      } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "add-custom-source") {
+      const id = val("csId").trim().replace(/[^\w-]/g, "-");
+      const label = val("csLabel").trim();
+      if (!id || !label) return toast("Kaynak ID ve adı gerekli");
+      const cur = { ...((state.liveConfig && state.liveConfig.customSources) || {}) };
+      cur[id] = {
+        id, label, shortLabel: label.slice(0, 22), type: "Resmi ÖSYM",
+        url: val("csUrl").trim() || "https://www.osym.gov.tr/SinavGrubu/Index/12",
+        urlLabel: "osym.gov.tr · Resmi Kaynak",
+        description: val("csDesc").trim() || "Canlı eklenen YÖKDİL Fen soru seti."
+      };
+      try {
+        await Admin.saveCustomSources(cur);
+        toast(`"${label}" kaynak kartı canlı eklendi ⚡`);
+      } catch (err) { toast("Hata: " + err.message); }
+    } else if (act === "toggle-maint") {
+      const curOn = Boolean(cfgNow().maintenanceMode);
+      try {
+        await Admin.setMaintenanceMode(!curOn, val("maintMsg").trim());
+        toast(!curOn ? "Duyuru bandı Ahsen'de açıldı" : "Duyuru bandı kapatıldı");
+      } catch (err) { toast("Hata: " + err.message); }
     } else if (act === "clear-events") {
       if (!confirm("Tüm canlı olay akışı temizlensin mi?")) return;
       try {
@@ -1213,6 +1328,9 @@
           onGlossary: (g) => { state.customGlossary = g || {}; if (!document.activeElement?.matches("input,textarea")) render(); },
           onCustomQuestions: (arr) => { state.customQuestions = arr; render(); },
           onOverrides: (map) => { state.overrides = map; render(); },
+          onExams: (arr) => { state.exams = arr; render(); },
+          onSnapshots: (arr) => { state.snapshots = arr; render(); },
+          onDrawings: (map) => { state.drawings = map || {}; render(); },
           onError: (name, err) => { console.warn("Firestore stream error:", name, err); }
         });
       }

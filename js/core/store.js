@@ -15,6 +15,8 @@ window.Yokdil.Store = (function () {
     importedQuestions: [],
     cloudQuestions: [],    // Live questions pushed by Basem from Firestore
     cloudOverrides: {},    // Live edits / hide flags for built-in questions
+    examHistory: [],       // Live Mini Deneme history from Firestore
+    examStartedAt: 0,
     answers: {},           // { [qId]: { chosen, revealed, status: 'ok'|'err'|'peek', updatedAt } }
     eliminated: {},        // { [qId]: ['A','D'] }
     clueLevel: {},         // { [qId]: 0 | 1 (spotlight+clue) | 2 (+50/50 eliminate) }
@@ -137,6 +139,11 @@ window.Yokdil.Store = (function () {
 
   function setCloudOverrides(map) {
     state.cloudOverrides = map && typeof map === "object" ? map : {};
+    notify();
+  }
+
+  function setExamHistory(list) {
+    state.examHistory = Array.isArray(list) ? list : [];
     notify();
   }
 
@@ -431,22 +438,36 @@ window.Yokdil.Store = (function () {
 
   function finishExamMode() {
     const list = getFilteredQuestions();
-    let okCount = 0;
+    let okCount = 0, errCount = 0, blankCount = 0;
     list.forEach(q => {
       const chosen = state.examChoices[q.id] || null;
       const status = chosen ? (chosen === q.answer ? "ok" : "err") : "peek";
       if (status === "ok") okCount++;
+      else if (status === "err") errCount++;
+      else blankCount++;
       state.answers[q.id] = { chosen, revealed: true, status, updatedAt: Date.now() };
       if (status === "err") state.mistakeBox[q.id] = 2;
     });
+    const total = Math.max(1, list.length);
+    const score = Math.round((okCount / total) * 100);
+    const durationSec = state.examStartedAt ? Math.max(5, Math.round((Date.now() - state.examStartedAt) / 1000)) : 0;
+    const sources = getSources();
+    const srcObj = sources.find(s => s.id === state.sourceFilter);
+    const srcLabel = srcObj ? srcObj.shortLabel : (state.sourceFilter === "Tümü" ? "Karma Mini Deneme" : state.sourceFilter);
+
     state.examFinished = true;
     feedback("goal");
     save();
-    if (window.Yokdil.Cloud && typeof window.Yokdil.Cloud.logEvent === "function") {
-      window.Yokdil.Cloud.logEvent({
-        type: "exam_finish",
-        detail: `Mini Deneme bitti: ${okCount}/${list.length} doğru`
-      });
+    if (window.Yokdil.Cloud) {
+      if (typeof window.Yokdil.Cloud.saveExamResult === "function") {
+        window.Yokdil.Cloud.saveExamResult({ sourceLabel: srcLabel, total: list.length, ok: okCount, err: errCount, blank: blankCount, score, durationSec });
+      }
+      if (typeof window.Yokdil.Cloud.logEvent === "function") {
+        window.Yokdil.Cloud.logEvent({
+          type: "exam_finish",
+          detail: `Mini Deneme (${srcLabel}): ${okCount}/${list.length} doğru · Puan: ${score}`
+        });
+      }
     }
     notify();
   }
@@ -459,6 +480,7 @@ window.Yokdil.Store = (function () {
     state.examMode = true;
     state.examFinished = false;
     state.examChoices = {};
+    state.examStartedAt = Date.now();
     state.currentIndex = 0;
     state.page = "solve";
     state.mobileTab = "solve";
@@ -809,7 +831,7 @@ window.Yokdil.Store = (function () {
   }
 
   return {
-    state, load, save, saveLocalOnly, setCloudQuestions, setCloudOverrides, exportFullSnapshot, subscribe, notify, resolveDevice,
+    state, load, save, saveLocalOnly, setCloudQuestions, setCloudOverrides, setExamHistory, exportFullSnapshot, subscribe, notify, resolveDevice,
     getAllQuestions, getSources, getCategoriesForActiveSource, getFilteredQuestions,
     getStats, getLast7Days, getTodayCount, getWeakestCategory, formatTime,
     toggleTimer, feedback, selectOption, finishExamMode, startMiniExam, exitExamMode,

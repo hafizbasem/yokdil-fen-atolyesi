@@ -266,6 +266,43 @@ async function logEvent(ev) {
   } catch (e) {}
 }
 
+async function saveExamResult(res) {
+  if (!studentReady || !auth.currentUser) return;
+  try {
+    await addDoc(collection(db, "ahsen_exams"), {
+      sourceLabel: String(res.sourceLabel || "Mini Deneme").slice(0, 180),
+      total: Math.max(1, Math.min(200, Number(res.total) || 1)),
+      ok: Math.max(0, Math.min(200, Number(res.ok) || 0)),
+      err: Math.max(0, Math.min(200, Number(res.err) || 0)),
+      blank: Math.max(0, Math.min(200, Number(res.blank) || 0)),
+      score: Math.max(0, Math.min(100, Number(res.score) || 0)),
+      durationSec: Math.max(0, Math.min(86400, Number(res.durationSec) || 0)),
+      device: detectDeviceLabel(boundStore).slice(0, 38),
+      createdAt: serverTimestamp()
+    });
+  } catch (e) {}
+}
+
+async function saveDrawing(qid, strokes) {
+  if (!studentReady || !auth.currentUser || !qid) return;
+  const safeId = String(qid).replace(/[^\w-]/g, "_").slice(0, 110);
+  try {
+    if (!strokes || !strokes.length) {
+      await deleteDoc(doc(db, "ahsen_drawings", safeId));
+      return;
+    }
+    const trimmed = strokes.slice(-40);
+    const json = JSON.stringify(trimmed);
+    if (json.length > 115000) return;
+    await setDoc(doc(db, "ahsen_drawings", safeId), {
+      qid: String(qid).slice(0, 110),
+      strokesJson: json,
+      strokeCount: trimmed.length,
+      updatedAt: serverTimestamp()
+    });
+  } catch (e) {}
+}
+
 async function startStudentSync(store, callbacks = {}) {
   boundStore = store;
 
@@ -277,8 +314,14 @@ async function startStudentSync(store, callbacks = {}) {
     const cfg = window.Yokdil.AHSEN_CONFIG || {};
     const prevNote = cfg.personalNote;
     const prevMissionId = cfg.customMission && cfg.customMission.id;
-    const fields = ["personalNoteTitle", "personalNote", "noteVersion", "welcomeSubtitle", "whatsNewVersion", "whatsNewText", "dailyGoal", "targetScore", "hiddenSources", "customMission"];
+    const fields = ["personalNoteTitle", "personalNote", "noteVersion", "welcomeSubtitle", "whatsNewVersion", "whatsNewText", "dailyGoal", "targetScore", "hiddenSources", "customMission", "maintenanceMode", "maintenanceMessage"];
     fields.forEach(k => { if (data[k] !== undefined) cfg[k] = data[k]; });
+    if (data.customSources && typeof data.customSources === "object") {
+      cfg.SOURCES = cfg.SOURCES || {};
+      Object.entries(data.customSources).forEach(([sid, sMeta]) => {
+        if (sMeta && sMeta.label) cfg.SOURCES[sid] = { id: sid, ...sMeta };
+      });
+    }
     store.notify();
     if (!firstConfig && data.customMission && data.customMission.active && data.customMission.id && data.customMission.id !== prevMissionId && callbacks.onLiveMission) {
       callbacks.onLiveMission(data.customMission.title || "Basem sana yeni bir görev gönderdi ✨");
@@ -361,7 +404,25 @@ async function startStudentSync(store, callbacks = {}) {
     cloudHydrated = true;
   });
 
-  // 4) Presence heartbeat every 45s + clean offline mark on hide
+  // 4) Sync Mini Deneme History & Cross-Device S-Pen Drawings
+  onSnapshot(query(collection(db, "ahsen_exams"), orderBy("createdAt", "desc"), limit(40)), (snap) => {
+    const exams = [];
+    snap.forEach(d => exams.push({ id: d.id, ...d.data(), createdAtMs: toMs(d.data().createdAt) }));
+    if (typeof store.setExamHistory === "function") store.setExamHistory(exams);
+  }, () => {});
+
+  onSnapshot(collection(db, "ahsen_drawings"), (snap) => {
+    const map = {};
+    snap.forEach(d => {
+      const data = d.data();
+      if (data && data.qid && data.strokesJson) map[data.qid] = data.strokesJson;
+    });
+    if (window.Yokdil.Scratchpad && typeof window.Yokdil.Scratchpad.hydrateCloudDrawings === "function") {
+      window.Yokdil.Scratchpad.hydrateCloudDrawings(map);
+    }
+  }, () => {});
+
+  // 5) Presence heartbeat every 45s + clean offline mark on hide
   clearInterval(heartbeatTimer);
   heartbeatTimer = setInterval(() => {
     if (document.visibilityState === "visible") flushStudentState(true);
@@ -469,6 +530,24 @@ const Admin = {
       handlers.onOverrides && handlers.onOverrides(map);
     }, (err) => handlers.onError && handlers.onError("overrides", err)));
 
+    unsubs.push(onSnapshot(query(collection(db, "ahsen_exams"), orderBy("createdAt", "desc"), limit(50)), (snap) => {
+      const items = [];
+      snap.forEach(d => items.push({ _id: d.id, ...d.data(), createdAtMs: toMs(d.data().createdAt) }));
+      handlers.onExams && handlers.onExams(items);
+    }, (err) => handlers.onError && handlers.onError("exams", err)));
+
+    unsubs.push(onSnapshot(query(collection(db, "ahsen_snapshots"), orderBy("createdAt", "desc"), limit(25)), (snap) => {
+      const items = [];
+      snap.forEach(d => items.push({ _id: d.id, ...d.data(), createdAtMs: toMs(d.data().createdAt) }));
+      handlers.onSnapshots && handlers.onSnapshots(items);
+    }, (err) => handlers.onError && handlers.onError("snapshots", err)));
+
+    unsubs.push(onSnapshot(collection(db, "ahsen_drawings"), (snap) => {
+      const map = {};
+      snap.forEach(d => { const data = d.data(); if (data && data.qid) map[data.qid] = data.strokeCount || 1; });
+      handlers.onDrawings && handlers.onDrawings(map);
+    }, (err) => handlers.onError && handlers.onError("drawings", err)));
+
     return () => unsubs.forEach(u => { try { u(); } catch (e) {} });
   },
 
@@ -513,6 +592,59 @@ const Admin = {
       updatedBy: "Basem",
       updatedAt: serverTimestamp()
     });
+  },
+
+  async saveCustomSources(sourcesMap) {
+    await setDoc(doc(db, "app_meta", "config"), {
+      customSources: cleanPlain(sourcesMap || {}),
+      updatedBy: "Basem",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  },
+
+  async setMaintenanceMode(on, message) {
+    await setDoc(doc(db, "app_meta", "config"), {
+      maintenanceMode: Boolean(on),
+      maintenanceMessage: String(message || "").slice(0, 480),
+      updatedBy: "Basem",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  },
+
+  async deleteExamResult(docId) {
+    await deleteDoc(doc(db, "ahsen_exams", docId));
+  },
+
+  async createCloudSnapshot(label) {
+    const snap = await getDoc(doc(db, "ahsen_study", "main"));
+    const data = snap.exists() ? snap.data() : {};
+    const ans = data.answers || {};
+    const recs = Object.values(ans).filter(r => r && r.revealed);
+    const ok = recs.filter(r => r.status === "ok").length;
+    const payload = {
+      label: String(label || ("Yedek " + new Date().toLocaleDateString("tr-TR"))).slice(0, 120),
+      answeredCount: recs.length,
+      correctCount: ok,
+      vocabCount: Array.isArray(data.vocabDeck) ? data.vocabDeck.length : 0,
+      snapshotJson: JSON.stringify(cleanPlain(pickAllowed(data, [
+        "answers", "eliminated", "bookmarks", "notes", "highlights", "mistakeBox",
+        "vocabDeck", "dailyCounts", "catTimes", "seenNoteVersion", "seenWhatsNew",
+        "theme", "fontScale", "autoNext", "soundOn", "hapticsOn", "tabletFlip", "elapsedSec"
+      ]))),
+      createdAt: serverTimestamp()
+    };
+    await addDoc(collection(db, "ahsen_snapshots"), payload);
+  },
+
+  async restoreCloudSnapshot(snapId) {
+    const snap = await getDoc(doc(db, "ahsen_snapshots", snapId));
+    if (!snap.exists()) throw new Error("Yedek noktası bulunamadı");
+    const raw = JSON.parse(snap.data().snapshotJson || "{}");
+    await this.restoreStudyJson(raw);
+  },
+
+  async deleteCloudSnapshot(snapId) {
+    await deleteDoc(doc(db, "ahsen_snapshots", snapId));
   },
 
   async pushVocabToAhsen(en, tr, pos) {
@@ -647,6 +779,8 @@ window.Yokdil.Cloud = {
   flushStudentState,
   pingPresence,
   logEvent,
+  saveExamResult,
+  saveDrawing,
   Admin,
   toMs,
   isReady: () => studentReady
