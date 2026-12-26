@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+js/core/firebase-config.local.js
+.env
+.env.local

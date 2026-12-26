@@ -1,0 +1,45 @@
+name: CI — Syntax, Manifest & Privacy Guard
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JSON, Manifest, and JS syntax
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, re, sys
+          json.loads(pathlib.Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          json.loads(pathlib.Path("firebase.json").read_text(encoding="utf-8"))
+          json.loads(pathlib.Path(".firebaserc").read_text(encoding="utf-8"))
+          # Privacy & secret guard
+          bad = re.compile(r"AIza[0-9A-Za-z_-]{30,}|@gmail\.com|C:\\Users\\", re.I)
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file() or ".git" in p.parts:
+                  continue
+              if p.suffix.lower() in {".html", ".js", ".css", ".json", ".webmanifest", ".md", ".py", ".bat", ".rules"}:
+                  txt = p.read_text(encoding="utf-8", errors="ignore")
+                  if bad.search(txt):
+                      print(f"PRIVACY/SECRET VIOLATION in {p}")
+                      sys.exit(1)
+          print("Privacy & JSON checks passed.")
+          EOF
+          for f in sw.js js/*.js js/core/*.js js/data/*.js js/data/sets/*.js js/views/*.js; do
+            node --check "$f"
+          done
+          python3 -m py_compile pdf_ekle.py
