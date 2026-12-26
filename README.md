@@ -1,5 +1,8 @@
 <div align="center">
 
+<img src="docs/assets/hero.svg" alt="YOKDIL Science Study Studio v4.2" width="100%" />
+
+
 # YÖKDİL Fen Bilimleri Çalışma Atölyesi (PWA)
 
 **Offline-first, Paper & Ink YÖKDİL Science English study studio with 3 independent device shells (Android Mobile, Android Tablet & Desktop), interactive tap-to-gloss dictionary, S-Pen scratchpad, and serverless QR sync.**
